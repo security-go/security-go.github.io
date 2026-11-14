@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>1교시 전 60초</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell" data-view="title">
+    <!-- ================= 1. 타이틀 화면 ================= -->
+    <section id="view-title" class="view view-title is-active" aria-label="타이틀 화면">
+      <header class="top-utility-row">
+        <div id="title-nickname-badge" class="nickname-pill" aria-label="내 별칭"></div>
+        <button id="btn-mute-title" type="button" class="icon-btn mute-btn" aria-label="효과음 음소거 전환" aria-pressed="false">
+          <span class="mute-icon" aria-hidden="true">🔊</span>
+          <span class="mute-text">소리</span>
+        </button>
+      </header>
+
+      <main class="title-main">
+        <div class="title-badge-group">
+          <p class="campus-tag">중앙대학교 캠퍼스 마이크로게임</p>
+          <h1 class="game-title">〈1교시 전 60초〉</h1>
+          <p id="title-top-dept-banner" class="top-dept-banner" hidden></p>
+        </div>
+
+        <div class="title-hero-frame">
+          <img id="title-puang-img" class="puang-img" alt="푸앙 기본형" />
+          <div id="title-puang-fallback" class="puang-fallback-circle" hidden aria-hidden="true"></div>
+        </div>
+
+        <div id="title-best-summary" class="best-summary-pill" hidden></div>
+
+        <div class="dept-select-box">
+          <label for="title-dept-select" class="dept-label">학과 선택 (선택 사항)</label>
+          <select id="title-dept-select" class="dept-select">
+            <option value="">학과 미선택 (바로 플레이 가능)</option>
+          </select>
+        </div>
+      </main>
+
+      <footer class="title-actions">
+        <button id="btn-start" type="button" class="primary-start-btn">시작</button>
+        <button id="btn-open-leaderboard-title" type="button" class="secondary-btn">학과 대항 보기</button>
+      </footer>
+    </section>
+
+    <!-- ================= 2. 플레이 화면 ================= -->
+    <section id="view-play" class="view view-play" aria-label="플레이 화면" hidden>
+      <header class="play-hud">
+        <div class="hud-timer-wrap">
+          <div class="hud-timer-row">
+            <span class="hud-label">남은 시간</span>
+            <span id="hud-time-text" class="hud-time-value">60.0s</span>
+          </div>
+          <div class="hud-time-track" aria-hidden="true">
+            <div id="hud-time-bar" class="hud-time-fill"></div>
+          </div>
+        </div>
+
+        <div class="hud-stats">
+          <div id="hud-lives" class="hud-lives" aria-label="남은 목숨"></div>
+          <div id="hud-stage" class="hud-stage">0단계</div>
+        </div>
+
+        <button id="btn-mute-play" type="button" class="icon-btn icon-only-btn mute-btn" aria-label="효과음 음소거 전환" aria-pressed="false">
+          <span class="mute-icon" aria-hidden="true">🔊</span>
+        </button>
+      </header>
+
+      <main id="play-stage" class="play-stage" aria-live="off">
+        <div id="stage-window-track" class="stage-window-track" aria-hidden="true">
+          <div id="stage-window-bar" class="stage-window-fill"></div>
+        </div>
+
+        <div id="microgame-board" class="microgame-board">
+          <!-- 동적 마이크로게임 콘텐츠가 여기에 렌더링됩니다 -->
+        </div>
+
+        <div id="feedback-overlay" class="feedback-overlay" hidden aria-hidden="true">
+          <span id="feedback-badge" class="feedback-badge"></span>
+        </div>
+      </main>
+
+      <footer class="play-controls">
+        <button id="btn-action" type="button" class="action-btn">
+          <span id="btn-action-label" class="action-btn-label">탭</span>
+        </button>
+      </footer>
+    </section>
+
+    <!-- ================= 3. 결과 화면 ================= -->
+    <section id="view-result" class="view view-result" aria-label="결과 화면" hidden>
+      <header class="top-utility-row">
+        <div id="result-nickname-badge" class="nickname-pill"></div>
+        <button id="btn-mute-result" type="button" class="icon-btn mute-btn" aria-label="효과음 음소거 전환" aria-pressed="false">
+          <span class="mute-icon" aria-hidden="true">🔊</span>
+          <span class="mute-text">소리</span>
+        </button>
+      </header>
+
+      <main class="result-main">
+        <div class="result-hero-row">
+          <div class="result-puang-frame">
+            <img id="result-puang-img" class="puang-img" alt="푸앙 결과" />
+            <div id="result-puang-fallback" class="puang-fallback-circle" hidden aria-hidden="true"></div>
+          </div>
+          <div class="result-headline">
+            <span id="result-status-pill" class="status-pill">종료</span>
+            <h2 id="result-title-text" class="result-title">수업 도착!</h2>
+            <span id="result-new-best-badge" class="new-best-badge" hidden>신기록!</span>
+          </div>
+        </div>
+
+        <div class="result-score-grid">
+          <div class="score-card score-card-main">
+            <span class="score-label">버틴 시간</span>
+            <strong id="result-survival-text" class="score-value">0.00초</strong>
+          </div>
+          <div class="score-card score-card-main">
+            <span class="score-label">성공 단계</span>
+            <strong id="result-stage-text" class="score-value">0단계</strong>
+          </div>
+          <div class="score-card">
+            <span class="score-label">개인 최고 시간</span>
+            <strong id="result-best-survival-text" class="score-subvalue">0.00초</strong>
+          </div>
+          <div class="score-card">
+            <span class="score-label">개인 최고 단계</span>
+            <strong id="result-best-stage-text" class="score-subvalue">0단계</strong>
+          </div>
+        </div>
+
+        <div id="result-rank-info" class="result-rank-info" hidden></div>
+
+        <div id="result-dept-prompt" class="dept-select-box result-dept-box" hidden>
+          <p class="dept-prompt-notice">학과를 고르면 학과 대항에 올라갑니다</p>
+          <select id="result-dept-select" class="dept-select" aria-label="학과 선택">
+            <option value="">학과 선택하기</option>
+          </select>
+        </div>
+      </main>
+
+      <footer class="result-actions">
+        <button id="btn-retry" type="button" class="primary-start-btn">다시 하기</button>
+        <div class="result-secondary-row">
+          <button id="btn-open-leaderboard-result" type="button" class="secondary-btn">학과 대항 보기</button>
+          <button id="btn-go-title" type="button" class="ghost-btn">타이틀</button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ================= 4. 학과 대항 보기 화면 ================= -->
+    <section id="view-leaderboard" class="view view-leaderboard" aria-label="학과 대항 보기" hidden>
+      <header class="leaderboard-header">
+        <h2 class="leaderboard-title">학과 대항 보기</h2>
+        <button id="btn-close-leaderboard" type="button" class="secondary-btn compact-btn">닫기</button>
+      </header>
+
+      <div class="leaderboard-tabs" role="tablist" aria-label="순위 목록 선택">
+        <button
+          id="tab-overall"
+          type="button"
+          class="tab-btn is-active"
+          role="tab"
+          aria-selected="true"
+          data-tab="overall"
+        >전체 개인 상위 20위</button>
+        <button
+          id="tab-department"
+          type="button"
+          class="tab-btn"
+          role="tab"
+          aria-selected="false"
+          data-tab="department"
+        >학과 최고 기록 대항</button>
+      </div>
+
+      <div id="leaderboard-my-card" class="my-record-card"></div>
+
+      <div id="leaderboard-status" class="leaderboard-status" hidden></div>
+
+      <div id="leaderboard-list-wrap" class="leaderboard-list-wrap">
+        <ul id="leaderboard-list" class="leaderboard-list"></ul>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="./game.js"></script>
+</body>
+</html>
