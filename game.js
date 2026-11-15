@@ -73,6 +73,8 @@ const dom = {
   btnActionMode: document.getElementById('btn-action-mode'),
   btnActionLabel: document.getElementById('btn-action-label'),
 
+  resultMain: document.getElementById('result-main'),
+  resultHeroCard: document.getElementById('result-hero-card'),
   resultNickname: document.getElementById('result-nickname-badge'),
   resultPuangImg: document.getElementById('result-puang-img'),
   resultPuangFallback: document.getElementById('result-puang-fallback'),
@@ -1055,6 +1057,11 @@ function renderResultScreen() {
   dom.resultTitleText.textContent = isClear ? '1교시 세이프!' : '지각 위기!';
   dom.resultNewBestBadge.hidden = !res.isNewBest;
 
+  if (dom.resultHeroCard) {
+    dom.resultHeroCard.classList.toggle('is-clear', isClear);
+    dom.resultHeroCard.classList.toggle('is-new-best', Boolean(res.isNewBest));
+  }
+
   const resultImgFile = isClear
     ? PUANG_STATE_MAP.clear
     : res.isNewBest
@@ -1079,6 +1086,9 @@ function renderResultScreen() {
 
   const showDeptPrompt = res.isNewBest && !isValidDepartmentCode(appState.departmentCode);
   dom.resultDeptPrompt.hidden = !showDeptPrompt;
+  if (dom.resultMain) {
+    dom.resultMain.classList.toggle('has-dept-prompt', showDeptPrompt);
+  }
   if (dom.resultDeptInput) {
     dom.resultDeptInput.value = appState.departmentCode || '';
   }
@@ -1283,6 +1293,9 @@ async function handleSaveResultDepartment() {
   const saved = commitDepartmentFromInput(dom.resultDeptInput);
   if (saved && appState.lastRunResult?.isNewBest) {
     dom.resultDeptPrompt.hidden = true;
+    if (dom.resultMain) {
+      dom.resultMain.classList.remove('has-dept-prompt');
+    }
     await firebaseService.submitScoreIfEligible({
       nickname: appState.nickname,
       departmentCode: appState.departmentCode,

@@ -1106,79 +1106,118 @@ button:active {
   pointer-events: none;
 }
 
-/* ================= 3. 결과 화면 ================= */
+/* ================= 3. 결과 화면 (중앙 상단 대형 푸앙 히어로 레이아웃) ================= */
 .result-main {
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 7px;
+  justify-content: space-between;
+  gap: 6px;
 }
 
-.result-hero-row {
+.result-hero-card {
+  flex: 1;
+  min-height: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 12px;
-  background: var(--bg-card);
-  padding: 9px 12px;
-  border-radius: 18px;
-  border: 1.5px solid var(--border-subtle);
+  justify-content: center;
+  gap: 6px;
+  background: radial-gradient(circle at 50% 42%, #fff1f2 0%, #ffffff 72%);
+  padding: 10px 14px;
+  border-radius: 20px;
+  border: 2px solid #fecdd3;
   box-shadow: var(--shadow-sm);
+  text-align: center;
+}
+
+.result-hero-card.is-clear {
+  background: radial-gradient(circle at 50% 42%, #ecfdf5 0%, #ffffff 72%);
+  border-color: #a7f3d0;
+}
+
+.result-hero-card.is-new-best:not(.is-clear) {
+  background: radial-gradient(circle at 50% 42%, #fef3c7 0%, #ffffff 72%);
+  border-color: #fde68a;
 }
 
 .result-puang-frame {
-  width: 74px;
-  height: 78px;
-  flex-shrink: 0;
+  width: min(46vw, 156px);
+  height: min(22dvh, 150px);
+  min-height: 92px;
+  flex-shrink: 1;
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.result-main.has-dept-prompt .result-puang-frame {
+  height: min(16dvh, 112px);
+  min-height: 76px;
+}
+
+.result-puang-frame .puang-fallback-circle {
+  width: 88px;
+  height: 88px;
 }
 
 .result-headline {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 3px;
+  align-items: center;
+  gap: 2px;
   min-width: 0;
+  width: 100%;
 }
 
 .result-pill-row {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
 }
 
 .status-pill {
-  padding: 2px 9px;
+  padding: 3px 10px;
   border-radius: 999px;
-  font-size: 0.74rem;
-  font-weight: 800;
-  background: var(--cau-blue-soft);
-  color: var(--cau-blue);
+  font-size: 0.75rem;
+  font-weight: 900;
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.result-hero-card.is-clear .status-pill {
+  background: var(--success-bg);
+  color: var(--success);
 }
 
 .new-best-badge {
-  padding: 2px 9px;
+  padding: 3px 10px;
   border-radius: 999px;
   background: var(--warning-bg);
   color: var(--warning);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 900;
 }
 
 .result-title {
   margin: 0;
-  font-size: 1.22rem;
+  font-size: clamp(1.38rem, 5.8vw, 1.7rem);
   font-weight: 900;
-  color: var(--cau-blue-dark);
+  letter-spacing: -0.03em;
+  color: var(--danger);
+  line-height: 1.15;
+}
+
+.result-hero-card.is-clear .result-title {
+  color: var(--success);
 }
 
 .result-dept-summary {
   margin: 0;
-  font-size: 0.78rem;
-  font-weight: 700;
+  font-size: 0.8rem;
+  font-weight: 800;
   color: var(--text-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -1189,17 +1228,18 @@ button:active {
 .result-score-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 7px;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 .score-card {
   background: var(--bg-card);
   border: 1.5px solid var(--border-subtle);
-  border-radius: 14px;
-  padding: 8px 11px;
+  border-radius: 13px;
+  padding: 6px 10px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
 }
 
 .score-card-main {
@@ -1208,20 +1248,20 @@ button:active {
 }
 
 .score-label {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 800;
   color: var(--text-muted);
 }
 
 .score-value {
-  font-size: 1.25rem;
+  font-size: 1.18rem;
   font-weight: 900;
   color: var(--cau-blue-dark);
   font-variant-numeric: tabular-nums;
 }
 
 .score-subvalue {
-  font-size: 1rem;
+  font-size: 0.94rem;
   font-weight: 800;
   color: var(--text-main);
   font-variant-numeric: tabular-nums;
@@ -1445,5 +1485,17 @@ button:active {
   }
   .g1-lanes {
     min-height: 198px;
+  }
+  .result-hero-card {
+    padding: 8px 12px;
+    gap: 4px;
+  }
+  .result-puang-frame {
+    height: min(18dvh, 118px);
+    min-height: 78px;
+  }
+  .result-main.has-dept-prompt .result-puang-frame {
+    height: min(13dvh, 88px);
+    min-height: 64px;
   }
 }

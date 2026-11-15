@@ -144,18 +144,20 @@
         </button>
       </header>
 
-      <main class="result-main">
-        <div class="result-hero-row">
+      <main id="result-main" class="result-main">
+        <div id="result-hero-card" class="result-hero-card">
+          <div class="result-pill-row">
+            <span id="result-status-pill" class="status-pill">등교 종료</span>
+            <span id="result-new-best-badge" class="new-best-badge" hidden>신기록!</span>
+          </div>
+
           <div class="result-puang-frame">
             <img id="result-puang-img" class="puang-img" alt="푸앙 결과" />
             <div id="result-puang-fallback" class="puang-fallback-circle" hidden aria-hidden="true"></div>
           </div>
+
           <div class="result-headline">
-            <div class="result-pill-row">
-              <span id="result-status-pill" class="status-pill">종료</span>
-              <span id="result-new-best-badge" class="new-best-badge" hidden>신기록!</span>
-            </div>
-            <h2 id="result-title-text" class="result-title">수업 도착!</h2>
+            <h2 id="result-title-text" class="result-title">지각 위기!</h2>
             <p id="result-dept-summary" class="result-dept-summary"></p>
           </div>
         </div>
