@@ -2,7 +2,7 @@
  * 〈1교시 전 60초〉 코어 게임 엔진 및 화면 상태 컨트롤러
  */
 
-import { DEPARTMENTS, getDepartmentName, isValidDepartmentCode } from './departments.js';
+import { getDepartmentName, isValidDepartmentCode, normalizeDepartmentInput } from './departments.js';
 import { PUANG_STATE_MAP, setPuangImage, preloadPuangAssets } from './assets.js';
 import {
   getOrCreateNickname,
@@ -30,10 +30,10 @@ const MICROGAME_SEQUENCE = [1, 2, 3, 4, 5, 6];
 
 // SPEC 4. 건물 명칭 및 입구 층 정답 테이블 (유일한 정답 4종)
 const GAME1_QUESTIONS = [
-  { label: '정문 → 303', answer: 'B1' },
-  { label: '후문 → 303', answer: '6층' },
-  { label: '정문 → 310', answer: 'B5' },
-  { label: '후문 → 310', answer: '1층' },
+  { label: '정문 → 303', answer: 'B1', tip: '💡 303관(법학관)은 정문 방향 B1층, 후문 방향 6층입니다!' },
+  { label: '후문 → 303', answer: '6층', tip: '💡 303관(법학관)은 후문 방향 6층, 정문 방향 B1층입니다!' },
+  { label: '정문 → 310', answer: 'B5', tip: '💡 310관(100주년기념관)은 정문 방향 B5층, 후문 방향 1층입니다!' },
+  { label: '후문 → 310', answer: '1층', tip: '💡 310관(100주년기념관)은 후문 방향 1층, 정문 방향 B5층입니다!' },
 ];
 const GAME1_FLOOR_POOL = ['B5', 'B1', '1층', '3층', '6층'];
 const GAME1_SHAPES = ['box', 'pill', 'oct'];
@@ -52,11 +52,11 @@ const dom = {
   titleNickname: document.getElementById('title-nickname-badge'),
   titleNicknameInput: document.getElementById('title-nickname-input'),
   btnRandomNickname: document.getElementById('btn-random-nickname'),
+  titleDeptInput: document.getElementById('title-dept-input'),
   titleTopDeptBanner: document.getElementById('title-top-dept-banner'),
   titlePuangImg: document.getElementById('title-puang-img'),
   titlePuangFallback: document.getElementById('title-puang-fallback'),
   titleBestSummary: document.getElementById('title-best-summary'),
-  titleDeptSelect: document.getElementById('title-dept-select'),
   btnStart: document.getElementById('btn-start'),
   btnOpenLbTitle: document.getElementById('btn-open-leaderboard-title'),
 
@@ -84,11 +84,14 @@ const dom = {
   resultStageText: document.getElementById('result-stage-text'),
   resultBestSurvivalText: document.getElementById('result-best-survival-text'),
   resultBestStageText: document.getElementById('result-best-stage-text'),
+  resultCampusTip: document.getElementById('result-campus-tip'),
   resultRankInfo: document.getElementById('result-rank-info'),
   resultDeptPrompt: document.getElementById('result-dept-prompt'),
-  resultDeptSelect: document.getElementById('result-dept-select'),
+  resultDeptInput: document.getElementById('result-dept-input'),
+  btnSaveResultDept: document.getElementById('btn-save-result-dept'),
   btnRetry: document.getElementById('btn-retry'),
   btnOpenLbResult: document.getElementById('btn-open-leaderboard-result'),
+  btnShareResult: document.getElementById('btn-share-result'),
   btnGoTitle: document.getElementById('btn-go-title'),
 
   btnCloseLeaderboard: document.getElementById('btn-close-leaderboard'),
@@ -108,6 +111,7 @@ const appState = {
   nickname: getOrCreateNickname(),
   departmentCode: getSavedDepartmentCode(),
   lastRunResult: null,
+  lastFailedTip: '',
 
   // 런 상태
   rafId: 0,
@@ -138,23 +142,6 @@ function formatSeconds(ms, decimals = 2) {
   return `${sec.toFixed(decimals)}초`;
 }
 
-function populateDepartmentSelects() {
-  const selects = [dom.titleDeptSelect, dom.resultDeptSelect].filter(Boolean);
-  for (const select of selects) {
-    while (select.options.length > 1) {
-      select.remove(1);
-    }
-    for (const dept of DEPARTMENTS) {
-      const opt = document.createElement('option');
-      opt.value = dept.code;
-      const campusLabel = dept.campus === 'anseong' ? '안성' : '서울';
-      opt.textContent = `${dept.name} · ${campusLabel}`;
-      select.appendChild(opt);
-    }
-    select.value = appState.departmentCode || '';
-  }
-}
-
 function syncProfileUI() {
   const deptName = getDepartmentName(appState.departmentCode);
   const pillText = isValidDepartmentCode(appState.departmentCode)
@@ -166,8 +153,12 @@ function syncProfileUI() {
   if (dom.titleNicknameInput && document.activeElement !== dom.titleNicknameInput) {
     dom.titleNicknameInput.value = appState.nickname;
   }
-  if (dom.titleDeptSelect) dom.titleDeptSelect.value = appState.departmentCode || '';
-  if (dom.resultDeptSelect) dom.resultDeptSelect.value = appState.departmentCode || '';
+  if (dom.titleDeptInput && document.activeElement !== dom.titleDeptInput) {
+    dom.titleDeptInput.value = appState.departmentCode || '';
+  }
+  if (dom.resultDeptInput && document.activeElement !== dom.resultDeptInput) {
+    dom.resultDeptInput.value = appState.departmentCode || '';
+  }
   if (dom.resultDeptSummary) {
     dom.resultDeptSummary.textContent = `${appState.nickname} · ${deptName}`;
   }
@@ -185,6 +176,27 @@ function commitNicknameFromInput() {
   syncProfileUI();
 }
 
+function commitDepartmentFromInput(inputEl) {
+  if (!inputEl) return false;
+  const raw = inputEl.value.trim();
+  if (!raw) {
+    appState.departmentCode = null;
+    setSavedDepartmentCode(null);
+    syncProfileUI();
+    return false;
+  }
+  const normalized = normalizeDepartmentInput(raw);
+  if (normalized) {
+    appState.departmentCode = normalized.name;
+    setSavedDepartmentCode(normalized.name);
+    syncProfileUI();
+    return true;
+  }
+  inputEl.value = appState.departmentCode || '';
+  syncProfileUI();
+  return false;
+}
+
 function syncMuteButtonsUI() {
   const muted = sound.isMuted();
   for (const btn of dom.muteButtons) {
@@ -195,13 +207,6 @@ function syncMuteButtonsUI() {
     if (icon) icon.textContent = muted ? '🔇' : '🔊';
     if (text) text.textContent = muted ? '음소거' : '소리';
   }
-}
-
-function setDepartmentCode(nextCode) {
-  const valid = isValidDepartmentCode(nextCode) ? nextCode : null;
-  appState.departmentCode = valid;
-  setSavedDepartmentCode(valid);
-  syncProfileUI();
 }
 
 function showView(viewName) {
@@ -258,6 +263,7 @@ function updateHud(now) {
 
 function setActionButtonMode(mode, label) {
   dom.btnAction.dataset.mode = mode;
+  dom.btnAction.classList.remove('is-holding', 'is-timing-now');
   if (mode === 'hidden') {
     dom.btnAction.classList.add('is-hidden-for-game1');
     dom.btnAction.disabled = true;
@@ -267,7 +273,6 @@ function setActionButtonMode(mode, label) {
     dom.btnAction.disabled = false;
     dom.btnAction.removeAttribute('aria-hidden');
   }
-  dom.btnAction.classList.remove('is-holding');
   if (dom.btnActionMode) {
     dom.btnActionMode.textContent = mode === 'hold' ? 'HOLD · 누르고 있기' : 'TAP · 터치';
   }
@@ -276,6 +281,9 @@ function setActionButtonMode(mode, label) {
 
 function startRun() {
   commitNicknameFromInput();
+  if (dom.titleDeptInput) {
+    commitDepartmentFromInput(dom.titleDeptInput);
+  }
   if (document.activeElement && typeof document.activeElement.blur === 'function') {
     document.activeElement.blur();
   }
@@ -299,6 +307,7 @@ function startRun() {
   appState.activeKey = null;
   appState.phase = 'active';
   appState.feedbackOutcome = null;
+  appState.lastFailedTip = '';
 
   dom.playStage.classList.remove('feedback-success', 'feedback-fail');
   dom.feedbackOverlay.hidden = true;
@@ -336,6 +345,13 @@ function createPuangElement(className, filename, altText) {
   wrap.appendChild(fallback);
   setPuangImage(img, fallback, filename, altText);
   return { wrap, img, fallback };
+}
+
+function createActionChip(text, isHold = false) {
+  const chip = document.createElement('span');
+  chip.className = `mg-action-chip ${isHold ? 'is-hold' : ''}`;
+  chip.textContent = text;
+  return chip;
 }
 
 function startMicrogame(now) {
@@ -400,6 +416,7 @@ function setupGame1() {
       if (appState.currentView !== 'play' || appState.phase !== 'active' || appState.currentGameId !== 1) {
         return;
       }
+      btn.classList.add(isCorrect ? 'is-picked-ok' : 'is-picked-bad');
       sound.playTap();
       resolveMicrogame(isCorrect);
     });
@@ -410,7 +427,7 @@ function setupGame1() {
     laneEntries.push({
       lane,
       btn,
-      phase: (i * 2.1) + Math.random() * 1.2,
+      phase: i * 2.1 + Math.random() * 1.2,
       speed: 2.2 + i * 0.45,
     });
   }
@@ -420,6 +437,7 @@ function setupGame1() {
   appState.mg = {
     question: q,
     lanes: laneEntries,
+    failTip: q.tip,
   };
   appState.mgNodes = {
     puangImg: puang.img,
@@ -436,7 +454,7 @@ function setupGame2() {
   const keyword = document.createElement('div');
   keyword.className = 'mg-keyword';
   keyword.textContent = '엘리베이터';
-  header.appendChild(keyword);
+  header.append(keyword, createActionChip('열릴 때 탭'));
 
   const arena = document.createElement('div');
   arena.className = 'mg-arena';
@@ -461,6 +479,7 @@ function setupGame2() {
   appState.mg = {
     openStart: 0.24,
     openEnd: 0.76,
+    failTip: '💡 엘리베이터는 문이 초록색으로 열린 동안에 탭해야 탑승합니다!',
   };
   appState.mgNodes = {
     elevator,
@@ -481,7 +500,7 @@ function setupGame3() {
   const keyword = document.createElement('div');
   keyword.className = 'mg-keyword';
   keyword.textContent = '국그릇';
-  header.appendChild(keyword);
+  header.append(keyword, createActionChip('누르고 유지', true));
 
   const arena = document.createElement('div');
   arena.className = 'mg-arena g3-wrap';
@@ -511,6 +530,7 @@ function setupGame3() {
     tiltDir,
     bowlPos: tiltDir * 0.48,
     safeRadius: 0.32,
+    failTip: '💡 국그릇은 시간이 끝나는 순간까지 버튼을 눌러 중앙 구간에 유지해야 합니다!',
   };
   appState.mgNodes = {
     tray,
@@ -534,7 +554,7 @@ function setupGame4() {
   const keyword = document.createElement('div');
   keyword.className = 'mg-keyword';
   keyword.textContent = route;
-  header.appendChild(keyword);
+  header.append(keyword, createActionChip('문 앞 탭'));
 
   const arena = document.createElement('div');
   arena.className = 'mg-arena';
@@ -577,6 +597,7 @@ function setupGame4() {
     isUphill,
     goalStart,
     goalEnd,
+    failTip: '💡 100번대↔300번대 계단 이동은 문 앞 도착 구간이 더 짧으니 집중해서 탭하세요!',
   };
   appState.mgNodes = {
     wrap,
@@ -595,7 +616,7 @@ function setupGame5() {
   const keyword = document.createElement('div');
   keyword.className = 'mg-keyword';
   keyword.textContent = '소나기';
-  header.appendChild(keyword);
+  header.append(keyword, createActionChip('비 구간 홀드', true));
 
   const arena = document.createElement('div');
   arena.className = 'mg-arena';
@@ -634,6 +655,7 @@ function setupGame5() {
     rainEnd,
     enteredRain: false,
     startedHoldingInRain: false,
+    failTip: '💡 우산은 비 구간 진입 후 누르기 시작해 빠져나갈 때까지 누르고 있어야 합니다!',
   };
   appState.mgNodes = {
     road,
@@ -653,7 +675,7 @@ function setupGame6() {
   const keyword = document.createElement('div');
   keyword.className = 'mg-keyword';
   keyword.textContent = '출석 도장';
-  header.appendChild(keyword);
+  header.append(keyword, createActionChip('겹칠 때 탭'));
 
   const arena = document.createElement('div');
   arena.className = 'mg-arena g6-wrap';
@@ -683,6 +705,7 @@ function setupGame6() {
   appState.mg = {
     targetStart,
     targetEnd,
+    failTip: '💡 출석 도장이 중앙 초록색 출석 칸과 겹쳤을 때 탭하세요!',
   };
   appState.mgNodes = {
     track,
@@ -729,12 +752,11 @@ function updateMicrogame(p, dtSec) {
     nodes.elevator.classList.toggle('is-open', isOpen);
     nodes.chip.classList.toggle('is-open', isOpen);
     nodes.chip.textContent = isOpen ? '열림' : '닫힘';
+    dom.btnAction.classList.toggle('is-timing-now', isOpen);
     return;
   }
 
   if (id === 3) {
-    // SPEC 6.3: 식판이 기울며 국그릇이 한쪽으로 미끄러진다.
-    // 하단 버튼을 누르고 있는(Hold) 동안 그릇이 중앙으로 돌아오고, 손을 떼면 다시 미끄러진다.
     const windowSec = appState.windowMs / 1000;
     const slideOutSpeed = 0.95 / windowSec;
     const returnToCenterSpeed = 1.35 / windowSec;
@@ -758,7 +780,9 @@ function updateMicrogame(p, dtSec) {
     const trayW = nodes.tray.clientWidth || 260;
     const offsetPx = mg.bowlPos * (trayW * 0.4);
     nodes.bowl.style.transform = `translate3d(${offsetPx.toFixed(1)}px, 0, 0)`;
-    nodes.bowl.classList.toggle('is-danger', Math.abs(mg.bowlPos) > mg.safeRadius);
+    const inSafe = Math.abs(mg.bowlPos) <= mg.safeRadius;
+    nodes.bowl.classList.toggle('is-danger', !inSafe);
+    dom.btnAction.classList.toggle('is-timing-now', inSafe && appState.isHolding);
     return;
   }
 
@@ -767,6 +791,8 @@ function updateMicrogame(p, dtSec) {
     const x = p * wrapW;
     const y = mg.isUphill ? -(p * 64) : 0;
     nodes.runner.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+    const inGoal = p >= mg.goalStart && p <= mg.goalEnd;
+    dom.btnAction.classList.toggle('is-timing-now', inGoal);
     return;
   }
 
@@ -793,6 +819,9 @@ function updateMicrogame(p, dtSec) {
     const y = p * 22;
     nodes.walker.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
 
+    const inRain = p >= mg.rainStart && p < mg.rainEnd;
+    dom.btnAction.classList.toggle('is-timing-now', inRain);
+
     const umbrellaVisible = appState.isHolding;
     nodes.umbrella.hidden = !umbrellaVisible;
     setPuangImage(
@@ -813,6 +842,7 @@ function updateMicrogame(p, dtSec) {
     nodes.stamp.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0)`;
     const overlap = p >= mg.targetStart && p <= mg.targetEnd;
     nodes.stamp.classList.toggle('is-overlap', overlap);
+    dom.btnAction.classList.toggle('is-timing-now', overlap);
   }
 }
 
@@ -869,13 +899,22 @@ function resolveMicrogame(isSuccess) {
   appState.isHolding = false;
   appState.activePointerId = null;
   appState.activeKey = null;
-  dom.btnAction.classList.remove('is-holding');
+  dom.btnAction.classList.remove('is-holding', 'is-timing-now');
 
+  let isSpeedUp = false;
   if (isSuccess) {
     appState.stage = Math.min(MAX_STAGE, appState.stage + 1);
     appState.windowMs = Math.max(MIN_WINDOW_MS, appState.windowMs * WINDOW_DECAY);
-    sound.playSuccess();
+    isSpeedUp = appState.stage > 0 && appState.stage % 6 === 0;
+    if (isSpeedUp) {
+      sound.playSpeedUp();
+    } else {
+      sound.playSuccess();
+    }
   } else {
+    if (appState.mg?.failTip) {
+      appState.lastFailedTip = appState.mg.failTip;
+    }
     appState.lives = Math.max(0, appState.lives - 1);
     sound.playFail();
     if (appState.lives <= 0) {
@@ -896,7 +935,7 @@ function resolveMicrogame(isSuccess) {
   dom.playStage.classList.add(isSuccess ? 'feedback-success' : 'feedback-fail');
   dom.feedbackOverlay.hidden = false;
   dom.feedbackBadge.className = `feedback-badge ${isSuccess ? 'is-success' : 'is-fail'}`;
-  dom.feedbackBadge.textContent = isSuccess ? '성공!' : '실패!';
+  dom.feedbackBadge.textContent = isSuccess ? (isSpeedUp ? '성공! ⚡ SPEED UP!' : '성공!') : '실패!';
 
   if (appState.mgNodes && appState.mgNodes.puangImg) {
     setPuangImage(
@@ -1028,9 +1067,21 @@ function renderResultScreen() {
   dom.resultBestSurvivalText.textContent = formatSeconds(res.bestSurvivalMs);
   dom.resultBestStageText.textContent = `${res.bestStage}단계`;
 
+  if (dom.resultCampusTip) {
+    if (appState.lastFailedTip) {
+      dom.resultCampusTip.textContent = appState.lastFailedTip;
+      dom.resultCampusTip.hidden = false;
+    } else {
+      dom.resultCampusTip.textContent = '💡 60초 동안 모든 등교 미션을 완벽하게 통과했습니다!';
+      dom.resultCampusTip.hidden = false;
+    }
+  }
+
   const showDeptPrompt = res.isNewBest && !isValidDepartmentCode(appState.departmentCode);
   dom.resultDeptPrompt.hidden = !showDeptPrompt;
-  dom.resultDeptSelect.value = appState.departmentCode || '';
+  if (dom.resultDeptInput) {
+    dom.resultDeptInput.value = appState.departmentCode || '';
+  }
 
   dom.resultRankInfo.hidden = true;
   dom.resultRankInfo.innerHTML = '';
@@ -1080,11 +1131,94 @@ async function refreshResultRankComparison() {
   }
 }
 
+async function handleShareResult() {
+  const res = appState.lastRunResult || getPersonalBest();
+  const survivalMs = res.survivalMs ?? res.bestSurvivalMs ?? 0;
+  const stage = res.stage ?? res.bestStage ?? 0;
+  const deptName = getDepartmentName(appState.departmentCode);
+  const text = `🏛️ [1교시 전 60초] ${appState.nickname}(${deptName}) 기록: ${formatSeconds(survivalMs)} · ${stage}단계 돌파!`;
+
+  try {
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      await navigator.share({
+        title: '1교시 전 60초',
+        text,
+        url: window.location?.href || '',
+      });
+      return;
+    }
+  } catch {
+    // 공유 창 닫음 등 무시 후 클립보드 폴백 시도
+  }
+
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      if (dom.btnShareResult) {
+        const prev = dom.btnShareResult.textContent;
+        dom.btnShareResult.textContent = '복사됨!';
+        setTimeout(() => {
+          if (dom.btnShareResult) dom.btnShareResult.textContent = prev;
+        }, 1200);
+      }
+    }
+  } catch {
+    // 클립보드 미지원 환경 무시
+  }
+}
+
 async function openLeaderboard(fromView) {
   commitNicknameFromInput();
+  if (dom.titleDeptInput) {
+    commitDepartmentFromInput(dom.titleDeptInput);
+  }
   appState.previousViewBeforeLeaderboard = fromView;
   showView('leaderboard');
   await renderLeaderboard();
+}
+
+function appendLeaderboardRows(rows, isOverall, myUid) {
+  const fragment = document.createDocumentFragment();
+  const myNormalizedDept = normalizeDepartmentInput(appState.departmentCode);
+
+  rows.forEach((row, index) => {
+    const li = document.createElement('li');
+    const isMine =
+      (myUid && row.uid === myUid) ||
+      (!isOverall && myNormalizedDept && row.departmentCode === myNormalizedDept.code) ||
+      (isOverall && row.nickname === appState.nickname);
+
+    li.className = `lb-row ${isMine ? 'is-mine' : ''}`;
+
+    const rank = document.createElement('span');
+    rank.className = 'lb-rank';
+    rank.textContent = String(index + 1);
+
+    const identity = document.createElement('div');
+    identity.className = 'lb-identity';
+    const nick = document.createElement('span');
+    nick.className = 'lb-nick';
+    nick.textContent = row.nickname || '-';
+    const dept = document.createElement('span');
+    dept.className = 'lb-dept';
+    dept.textContent = getDepartmentName(row.departmentCode, row.departmentName);
+    identity.append(nick, dept);
+
+    const metrics = document.createElement('div');
+    metrics.className = 'lb-metrics';
+    const time = document.createElement('span');
+    time.className = 'lb-time';
+    time.textContent = formatSeconds(row.survivalMs);
+    const stage = document.createElement('span');
+    stage.className = 'lb-stage';
+    stage.textContent = `${row.stage}단계`;
+    metrics.append(time, stage);
+
+    li.append(rank, identity, metrics);
+    fragment.appendChild(li);
+  });
+
+  dom.leaderboardList.appendChild(fragment);
 }
 
 async function renderLeaderboard() {
@@ -1104,7 +1238,26 @@ async function renderLeaderboard() {
   if (!data.configured) {
     dom.leaderboardStatus.hidden = false;
     dom.leaderboardStatus.textContent =
-      '현재 로컬 모드로 실행 중입니다. Firebase 설정을 연결하면 입력한 닉네임·학과로 전체 개인 상위 20위와 학과 최고 기록 대항이 기록됩니다.';
+      '현재 로컬 미리보기 모드입니다. Firebase 연동 시 전체 실시간 순위가 집계됩니다.';
+
+    const normalizedDept = normalizeDepartmentInput(appState.departmentCode);
+    if (!isOverall && !normalizedDept) {
+      return;
+    }
+
+    appendLeaderboardRows(
+      [
+        {
+          nickname: appState.nickname,
+          departmentCode: normalizedDept ? normalizedDept.code : '',
+          departmentName: myDeptName,
+          survivalMs: best.bestSurvivalMs,
+          stage: best.bestStage,
+        },
+      ],
+      isOverall,
+      null
+    );
     return;
   }
 
@@ -1122,45 +1275,23 @@ async function renderLeaderboard() {
     return;
   }
 
-  const fragment = document.createDocumentFragment();
-  rows.forEach((row, index) => {
-    const li = document.createElement('li');
-    const isMine =
-      (data.myUid && row.uid === data.myUid) ||
-      (!isOverall && appState.departmentCode && row.departmentCode === appState.departmentCode) ||
-      (isOverall && row.nickname === appState.nickname);
+  appendLeaderboardRows(rows, isOverall, data.myUid);
+}
 
-    li.className = `lb-row ${isMine ? 'is-mine' : ''}`;
-
-    const rank = document.createElement('span');
-    rank.className = 'lb-rank';
-    rank.textContent = String(index + 1);
-
-    const identity = document.createElement('div');
-    identity.className = 'lb-identity';
-    const nick = document.createElement('span');
-    nick.className = 'lb-nick';
-    nick.textContent = row.nickname || '-';
-    const dept = document.createElement('span');
-    dept.className = 'lb-dept';
-    dept.textContent = getDepartmentName(row.departmentCode);
-    identity.append(nick, dept);
-
-    const metrics = document.createElement('div');
-    metrics.className = 'lb-metrics';
-    const time = document.createElement('span');
-    time.className = 'lb-time';
-    time.textContent = formatSeconds(row.survivalMs);
-    const stage = document.createElement('span');
-    stage.className = 'lb-stage';
-    stage.textContent = `${row.stage}단계`;
-    metrics.append(time, stage);
-
-    li.append(rank, identity, metrics);
-    fragment.appendChild(li);
-  });
-
-  dom.leaderboardList.appendChild(fragment);
+async function handleSaveResultDepartment() {
+  if (!dom.resultDeptInput) return;
+  const saved = commitDepartmentFromInput(dom.resultDeptInput);
+  if (saved && appState.lastRunResult?.isNewBest) {
+    dom.resultDeptPrompt.hidden = true;
+    await firebaseService.submitScoreIfEligible({
+      nickname: appState.nickname,
+      departmentCode: appState.departmentCode,
+      survivalMs: appState.lastRunResult.survivalMs,
+      stage: appState.lastRunResult.stage,
+      isNewBest: true,
+    });
+    await refreshResultRankComparison();
+  }
 }
 
 function bindEvents() {
@@ -1199,25 +1330,45 @@ function bindEvents() {
     });
   }
 
-  dom.titleDeptSelect.addEventListener('change', (e) => {
-    setDepartmentCode(e.target.value);
-  });
+  if (dom.titleDeptInput) {
+    dom.titleDeptInput.addEventListener('input', (e) => {
+      const normalized = normalizeDepartmentInput(e.target.value);
+      if (normalized) {
+        appState.departmentCode = normalized.name;
+        setSavedDepartmentCode(normalized.name);
+        syncProfileUI();
+      } else if (e.target.value.trim() === '') {
+        appState.departmentCode = null;
+        setSavedDepartmentCode(null);
+        syncProfileUI();
+      }
+    });
+    dom.titleDeptInput.addEventListener('change', () => {
+      commitDepartmentFromInput(dom.titleDeptInput);
+    });
+    dom.titleDeptInput.addEventListener('blur', () => {
+      commitDepartmentFromInput(dom.titleDeptInput);
+    });
+  }
 
-  dom.resultDeptSelect.addEventListener('change', async (e) => {
-    const nextCode = e.target.value;
-    setDepartmentCode(nextCode);
-    if (isValidDepartmentCode(nextCode) && appState.lastRunResult?.isNewBest) {
-      dom.resultDeptPrompt.hidden = true;
-      await firebaseService.submitScoreIfEligible({
-        nickname: appState.nickname,
-        departmentCode: nextCode,
-        survivalMs: appState.lastRunResult.survivalMs,
-        stage: appState.lastRunResult.stage,
-        isNewBest: true,
-      });
-      await refreshResultRankComparison();
-    }
-  });
+  if (dom.resultDeptInput) {
+    dom.resultDeptInput.addEventListener('change', () => {
+      handleSaveResultDepartment();
+    });
+    dom.resultDeptInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        handleSaveResultDepartment();
+      }
+    });
+  }
+
+  if (dom.btnSaveResultDept) {
+    dom.btnSaveResultDept.addEventListener('click', () => {
+      sound.playTap();
+      handleSaveResultDepartment();
+    });
+  }
 
   dom.btnStart.addEventListener('click', () => {
     startRun();
@@ -1239,6 +1390,13 @@ function bindEvents() {
   dom.btnOpenLbResult.addEventListener('click', () => {
     openLeaderboard('result');
   });
+
+  if (dom.btnShareResult) {
+    dom.btnShareResult.addEventListener('click', () => {
+      sound.playTap();
+      handleShareResult();
+    });
+  }
 
   dom.btnCloseLeaderboard.addEventListener('click', () => {
     const target = appState.previousViewBeforeLeaderboard || 'title';
@@ -1311,7 +1469,6 @@ function bindEvents() {
 }
 
 function init() {
-  populateDepartmentSelects();
   syncMuteButtonsUI();
   preloadPuangAssets();
   bindEvents();

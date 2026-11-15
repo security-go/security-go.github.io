@@ -1,16 +1,77 @@
 /**
- * Firebase 연동 인터페이스 (2단계 연동 준비용 Mock / 어댑터)
+ * Firebase 연동 인터페이스 (자유 텍스트 학과 입력 지원 재설계 버전)
  *
- * 현재 단계에서는 FIREBASE_CONFIG가 null로 비워져 있으며,
- * 설정이 없거나 연결에 실패해도 코어 게임 플레이와 localStorage 기록이 100% 동작합니다.
+ * [재설계된 Firestore 데이터 구조]
+ * 1) 개인 최고 기록 컬렉션: `scores/{uid}`
+ *    {
+ *      nickname: string,        // 2~24자 (사용자 입력 또는 자동 생성 별칭)
+ *      departmentCode: string,  // 2~32자 정규화 학과 키 (공백 제거·소문자화, 예: "소프트웨어학부")
+ *      departmentName: string,  // 2~24자 화면 표시용 학과명 (예: "소프트웨어학부")
+ *      survivalMs: number,      // 0 ~ 60000 정수
+ *      stage: number,           // 0 ~ 150 정수
+ *      mode: "standard",
+ *      version: "v1",
+ *      updatedAt: Timestamp
+ *    }
  *
- * 2단계 Firebase 연동 시:
- * 1. 아래 FIREBASE_CONFIG 에 공개 웹 앱 설정(apiKey, authDomain, projectId 등)을 입력합니다.
- *    (비밀 서비스 계정 키/관리자 자격 증명은 절대 포함하지 마세요.)
- * 2. _ensureInitialized() 내부의 동적 SDK import 및 익명 인증/Firestore 읽기·쓰기 구현을 활성화합니다.
+ * 2) 학과별 최고 기록 컬렉션: `departmentBest/{departmentCode}`
+ *    - 문서 ID(`departmentCode`)는 자유 입력 학과명에서 모든 공백을 제거하고 정규화한 키를 사용하여,
+ *      "소프트웨어 학부"와 "소프트웨어학부"가 동일한 학과 문서로 집계되도록 보장합니다.
+ *    {
+ *      departmentCode: string,  // 문서 ID와 동일 (2~32자, /^[가-힣a-z0-9_-]{2,32}$/)
+ *      departmentName: string,  // 표시용 학과명 (2~24자)
+ *      survivalMs: number,
+ *      stage: number,
+ *      nickname: string,
+ *      uid: string,
+ *      mode: "standard",
+ *      version: "v1",
+ *      updatedAt: Timestamp
+ *    }
+ *
+ * [권장 Firestore Security Rules (2단계 적용용)]
+ * ```
+ * rules_version = '2';
+ * service cloud.firestore {
+ *   match /databases/{database}/documents {
+ *     function isValidRecord(data) {
+ *       return request.auth != null
+ *         && data.mode == 'standard'
+ *         && data.version == 'v1'
+ *         && data.survivalMs is int && data.survivalMs >= 0 && data.survivalMs <= 60000
+ *         && data.stage is int && data.stage >= 0 && data.stage <= 150
+ *         && data.nickname is string && data.nickname.size() >= 2 && data.nickname.size() <= 24
+ *         && data.departmentCode is string && data.departmentCode.matches('^[가-힣a-z0-9_-]{2,32}$')
+ *         && data.departmentName is string && data.departmentName.size() >= 2 && data.departmentName.size() <= 24;
+ *     }
+ *     function isBetterThan(newData, oldData) {
+ *       return newData.survivalMs > oldData.survivalMs
+ *         || (newData.survivalMs == oldData.survivalMs && newData.stage > oldData.stage);
+ *     }
+ *     match /scores/{uid} {
+ *       allow read: if request.query.limit <= 20;
+ *       allow create: if request.auth.uid == uid && isValidRecord(request.resource.data);
+ *       allow update: if request.auth.uid == uid && isValidRecord(request.resource.data)
+ *                     && isBetterThan(request.resource.data, resource.data);
+ *       allow delete: if false;
+ *     }
+ *     match /departmentBest/{deptCode} {
+ *       allow read: if true;
+ *       allow create: if isValidRecord(request.resource.data)
+ *                     && request.resource.data.departmentCode == deptCode
+ *                     && request.resource.data.uid == request.auth.uid;
+ *       allow update: if isValidRecord(request.resource.data)
+ *                     && request.resource.data.departmentCode == deptCode
+ *                     && request.resource.data.uid == request.auth.uid
+ *                     && isBetterThan(request.resource.data, resource.data);
+ *       allow delete: if false;
+ *     }
+ *   }
+ * }
+ * ```
  */
 
-import { getDepartmentName, isValidDepartmentCode } from './departments.js';
+import { getDepartmentName, normalizeDepartmentInput } from './departments.js';
 import { getPendingSubmit, setPendingSubmit } from './storage.js';
 
 /** 2단계 연동 시 Firebase 웹 콘솔의 공개 설정 객체로 교체 */
@@ -21,7 +82,7 @@ export const GAME_VERSION = 'v1';
 const CACHE_TTL_MS = 60_000;
 const QUERY_LIMIT = 20;
 
-const DEPT_CODE_REGEX = /^[a-z0-9_]{2,32}$/;
+const DEPT_CODE_REGEX = /^[가-힣a-z0-9_-]{2,32}$/;
 
 /**
  * SPEC 9.2 정렬 우선순위:
@@ -38,7 +99,7 @@ export function sortRankRecords(records) {
 }
 
 /**
- * Firestore Security Rules와 동일한 클라이언트 사전 검증
+ * 재설계된 Firestore Security Rules와 동일한 클라이언트 사전 검증
  */
 export function validateScorePayload(payload) {
   if (!payload || typeof payload !== 'object') return false;
@@ -51,7 +112,11 @@ export function validateScorePayload(payload) {
   if (typeof payload.departmentCode !== 'string' || !DEPT_CODE_REGEX.test(payload.departmentCode)) {
     return false;
   }
-  if (!isValidDepartmentCode(payload.departmentCode)) {
+  if (
+    typeof payload.departmentName !== 'string' ||
+    payload.departmentName.length < 2 ||
+    payload.departmentName.length > 24
+  ) {
     return false;
   }
   if (typeof payload.nickname !== 'string' || payload.nickname.length < 2 || payload.nickname.length > 24) {
@@ -66,19 +131,13 @@ class FirebaseService {
     this._cache = {
       overallTop20: { data: null, fetchedAt: 0 },
       deptTop20: { data: null, fetchedAt: 0 },
-      deptSingle: new Map(), // code -> { data, fetchedAt }
+      deptSingle: new Map(), // deptCode -> { data, fetchedAt }
     };
     this._adapter = null;
   }
 
   /**
    * 2단계에서 실제 Firebase 어댑터를 주입할 때 사용합니다.
-   * 기대 인터페이스:
-   * - ensureAnonymousAuth(): Promise<string> (uid)
-   * - fetchOverallTop20({ mode, version, limitCount }): Promise<Array>
-   * - fetchDepartmentTop20({ mode, version, limitCount }): Promise<Array>
-   * - fetchDepartmentBest(departmentCode): Promise<Object | null>
-   * - writeScoreAndDepartmentBest(uid, payload): Promise<void>
    */
   registerAdapter(adapter) {
     this._adapter = adapter;
@@ -173,20 +232,22 @@ class FirebaseService {
   /**
    * 20위권 밖 학과 단건 조회 (`departmentBest/{departmentCode}`)
    */
-  async fetchDepartmentBest(departmentCode) {
-    if (!this.isConfigured() || !isValidDepartmentCode(departmentCode)) {
+  async fetchDepartmentBest(rawDepartment) {
+    const normalized = normalizeDepartmentInput(rawDepartment);
+    if (!this.isConfigured() || !normalized) {
       return null;
     }
-    const cached = this._cache.deptSingle.get(departmentCode);
+    const deptCode = normalized.code;
+    const cached = this._cache.deptSingle.get(deptCode);
     if (this._isFresh(cached)) {
       return cached.data;
     }
     try {
       let doc = null;
       if (this._adapter && typeof this._adapter.fetchDepartmentBest === 'function') {
-        doc = await this._adapter.fetchDepartmentBest(departmentCode);
+        doc = await this._adapter.fetchDepartmentBest(deptCode);
       }
-      this._cache.deptSingle.set(departmentCode, { data: doc, fetchedAt: Date.now() });
+      this._cache.deptSingle.set(deptCode, { data: doc, fetchedAt: Date.now() });
       return doc;
     } catch {
       return cached ? cached.data : null;
@@ -204,24 +265,26 @@ class FirebaseService {
     const top = res.records[0];
     return {
       departmentCode: top.departmentCode,
-      departmentName: getDepartmentName(top.departmentCode),
+      departmentName: getDepartmentName(top.departmentCode, top.departmentName),
       survivalMs: top.survivalMs,
       stage: top.stage,
     };
   }
 
   /**
-   * 개인 최고 기록 및 유효 학과 선택 시 제출 시도.
+   * 개인 최고 기록 및 유효 학과 입력 시 제출 시도.
    * 실패하거나 미연동 상태여도 에러를 던지지 않으며, pendingSubmit 정책을 따릅니다.
    */
   async submitScoreIfEligible({ nickname, departmentCode, survivalMs, stage, isNewBest }) {
-    if (!isNewBest || !isValidDepartmentCode(departmentCode)) {
+    const normalizedDept = normalizeDepartmentInput(departmentCode);
+    if (!isNewBest || !normalizedDept) {
       return { submitted: false, reason: 'ineligible' };
     }
 
     const payload = {
       nickname,
-      departmentCode,
+      departmentCode: normalizedDept.code,
+      departmentName: normalizedDept.name,
       survivalMs: Math.round(survivalMs),
       stage: Math.round(stage),
       mode: GAME_MODE,
@@ -263,7 +326,7 @@ class FirebaseService {
 
     const res = await this.submitScoreIfEligible({
       nickname: pending.nickname,
-      departmentCode: pending.departmentCode,
+      departmentCode: pending.departmentName || pending.departmentCode,
       survivalMs: pending.survivalMs,
       stage: pending.stage,
       isNewBest: true,
@@ -291,9 +354,10 @@ class FirebaseService {
     }
 
     let deptStatus = { type: 'none' };
-    if (!deptRes.error && isValidDepartmentCode(departmentCode) && deptRes.records.length > 0) {
+    const normalizedDept = normalizeDepartmentInput(departmentCode);
+    if (!deptRes.error && normalizedDept && deptRes.records.length > 0) {
       const firstDept = deptRes.records[0];
-      const idx = deptRes.records.findIndex((item) => item.departmentCode === departmentCode);
+      const idx = deptRes.records.findIndex((item) => item.departmentCode === normalizedDept.code);
       if (idx !== -1) {
         const myDept = deptRes.records[idx];
         deptStatus = {
@@ -302,7 +366,7 @@ class FirebaseService {
           diffFromFirstMs: Math.max(0, firstDept.survivalMs - myDept.survivalMs),
         };
       } else {
-        const myDeptDoc = await this.fetchDepartmentBest(departmentCode);
+        const myDeptDoc = await this.fetchDepartmentBest(normalizedDept.code);
         if (myDeptDoc) {
           deptStatus = {
             type: 'outside_top20',

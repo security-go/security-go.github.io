@@ -10,7 +10,7 @@
  * - pendingSubmit
  */
 
-import { isValidDepartmentCode } from './departments.js';
+import { normalizeDepartmentInput } from './departments.js';
 
 const PREFIX = 'cau60.v1.';
 
@@ -181,38 +181,40 @@ export function setMuted(muted) {
 }
 
 /**
- * 선택한 학과 코드를 반환합니다. (유효한 학과가 아니면 null)
+ * 사용자가 입력해 저장한 학과명을 반환합니다. (유효한 학과 입력이 아니면 null)
  * @returns {string | null}
  */
 export function getSavedDepartmentCode() {
-  const code = safeGet(STORAGE_KEYS.DEPARTMENT_CODE);
-  if (code && isValidDepartmentCode(code)) {
-    return code;
-  }
-  return null;
+  const raw = safeGet(STORAGE_KEYS.DEPARTMENT_CODE);
+  const normalized = normalizeDepartmentInput(raw);
+  return normalized ? normalized.name : null;
 }
 
 /**
- * 선택한 학과 코드를 저장하거나 초기화합니다.
- * @param {string | null} code
+ * 사용자가 자유 입력한 학과명을 검증 후 저장하거나 초기화합니다.
+ * @param {string | null} rawInput
  * @returns {boolean}
  */
-export function setSavedDepartmentCode(code) {
-  if (!code) {
+export function setSavedDepartmentCode(rawInput) {
+  if (rawInput === null || rawInput === undefined || String(rawInput).trim() === '') {
     safeRemove(STORAGE_KEYS.DEPARTMENT_CODE);
     return true;
   }
-  if (!isValidDepartmentCode(code)) {
+  const normalized = normalizeDepartmentInput(rawInput);
+  if (!normalized) {
     return false;
   }
-  const ok = safeSet(STORAGE_KEYS.DEPARTMENT_CODE, code);
-  syncPendingSubmitProfile({ departmentCode: code });
+  const ok = safeSet(STORAGE_KEYS.DEPARTMENT_CODE, normalized.name);
+  syncPendingSubmitProfile({
+    departmentCode: normalized.code,
+    departmentName: normalized.name,
+  });
   return ok;
 }
 
 /**
  * 미전송 최고 기록(pendingSubmit)을 조회합니다.
- * @returns {{ nickname: string, departmentCode: string, survivalMs: number, stage: number, createdAt: number } | null}
+ * @returns {{ nickname: string, departmentCode: string, departmentName: string, survivalMs: number, stage: number, createdAt: number } | null}
  */
 export function getPendingSubmit() {
   const raw = safeGet(STORAGE_KEYS.PENDING_SUBMIT);
@@ -226,7 +228,10 @@ export function getPendingSubmit() {
       Number.isInteger(parsed.survivalMs) &&
       Number.isInteger(parsed.stage)
     ) {
-      return parsed;
+      return {
+        ...parsed,
+        departmentName: parsed.departmentName || parsed.departmentCode,
+      };
     }
   } catch {
     return null;
@@ -236,18 +241,20 @@ export function getPendingSubmit() {
 
 /**
  * 미전송 최고 기록(pendingSubmit)을 저장합니다.
- * @param {{ nickname: string, departmentCode: string, survivalMs: number, stage: number, createdAt?: number } | null} payload
+ * @param {{ nickname: string, departmentCode: string, departmentName?: string, survivalMs: number, stage: number, createdAt?: number } | null} payload
  */
 export function setPendingSubmit(payload) {
   if (!payload) {
     safeRemove(STORAGE_KEYS.PENDING_SUBMIT);
     return;
   }
+  const normalizedDept = normalizeDepartmentInput(payload.departmentName || payload.departmentCode);
   safeSet(
     STORAGE_KEYS.PENDING_SUBMIT,
     JSON.stringify({
       nickname: payload.nickname,
-      departmentCode: payload.departmentCode,
+      departmentCode: normalizedDept ? normalizedDept.code : payload.departmentCode,
+      departmentName: normalizedDept ? normalizedDept.name : payload.departmentName || payload.departmentCode,
       survivalMs: Math.max(0, Math.min(60000, Math.round(payload.survivalMs))),
       stage: Math.max(0, Math.min(150, Math.round(payload.stage))),
       createdAt: payload.createdAt || Date.now(),
@@ -258,12 +265,13 @@ export function setPendingSubmit(payload) {
 /**
  * 사용자가 닉네임이나 학과를 변경했을 때 대기 중인 pendingSubmit이 있으면 함께 최신화합니다.
  */
-function syncPendingSubmitProfile({ nickname, departmentCode }) {
+function syncPendingSubmitProfile({ nickname, departmentCode, departmentName }) {
   const pending = getPendingSubmit();
   if (!pending) return;
   setPendingSubmit({
     ...pending,
     nickname: nickname || pending.nickname,
     departmentCode: departmentCode || pending.departmentCode,
+    departmentName: departmentName || pending.departmentName,
   });
 }

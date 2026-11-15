@@ -14,7 +14,7 @@
     <!-- ================= 1. 타이틀 화면 ================= -->
     <section id="view-title" class="view view-title is-active" aria-label="타이틀 화면">
       <header class="top-utility-row">
-        <div id="title-nickname-badge" class="nickname-pill" aria-label="현재 설정된 닉네임"></div>
+        <div id="title-nickname-badge" class="nickname-pill" aria-label="현재 설정된 프로필"></div>
         <button id="btn-mute-title" type="button" class="icon-btn mute-btn" aria-label="효과음 음소거 전환" aria-pressed="false">
           <span class="mute-icon" aria-hidden="true">🔊</span>
           <span class="mute-text">소리</span>
@@ -35,9 +35,9 @@
           </div>
         </div>
 
-        <div class="profile-setup-card" aria-label="닉네임 및 학과 입력">
+        <div class="profile-setup-card" aria-label="닉네임 및 학과 자유 입력">
           <div class="profile-card-header">
-            <span class="profile-card-title">참가자 프로필 설정</span>
+            <span class="profile-card-title">참가자 프로필 입력</span>
             <span class="profile-card-sub">학과 대항 랭킹 기록용</span>
           </div>
 
@@ -67,10 +67,18 @@
           </div>
 
           <div class="field-group">
-            <label for="title-dept-select" class="field-label">소속 학과 (미선택 시에도 바로 시작 가능)</label>
-            <select id="title-dept-select" class="dept-select">
-              <option value="">학과 미선택 (바로 플레이 가능)</option>
-            </select>
+            <label for="title-dept-input" class="field-label">소속 학과 (자유 입력 · 미입력 시에도 바로 시작 가능)</label>
+            <input
+              id="title-dept-input"
+              type="text"
+              class="text-input dept-input"
+              maxlength="24"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="예: 소프트웨어학부, 경영학부, AI학과"
+            />
           </div>
         </div>
       </main>
@@ -171,21 +179,36 @@
           </div>
         </div>
 
+        <div id="result-campus-tip" class="result-campus-tip" hidden></div>
+
         <div id="result-rank-info" class="result-rank-info" hidden></div>
 
         <div id="result-dept-prompt" class="result-dept-box" hidden>
-          <p class="dept-prompt-notice">학과를 고르면 학과 대항에 올라갑니다</p>
-          <select id="result-dept-select" class="dept-select" aria-label="학과 선택">
-            <option value="">학과 선택하기</option>
-          </select>
+          <p class="dept-prompt-notice">학과를 입력하면 학과 대항에 올라갑니다</p>
+          <div class="nickname-input-row">
+            <input
+              id="result-dept-input"
+              type="text"
+              class="text-input dept-input"
+              maxlength="24"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="예: 소프트웨어학부"
+              aria-label="학과 자유 입력"
+            />
+            <button id="btn-save-result-dept" type="button" class="random-nick-btn">등록</button>
+          </div>
         </div>
       </main>
 
       <footer class="result-actions">
         <button id="btn-retry" type="button" class="primary-start-btn">다시 하기</button>
         <div class="result-secondary-row">
-          <button id="btn-open-leaderboard-result" type="button" class="secondary-btn">학과 대항 보기</button>
-          <button id="btn-go-title" type="button" class="ghost-btn">닉네임·학과 변경</button>
+          <button id="btn-open-leaderboard-result" type="button" class="secondary-btn">학과 대항</button>
+          <button id="btn-share-result" type="button" class="secondary-btn">기록 공유</button>
+          <button id="btn-go-title" type="button" class="ghost-btn">프로필</button>
         </div>
       </footer>
     </section>

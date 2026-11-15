@@ -1,5 +1,5 @@
 /**
- * Web Audio API 기반 합성 효과음 모듈
+ * Web Audio API 기반 합성 효과음 및 모바일 진동(Haptic) 모듈
  * 외부 음원 파일 없이 짧은 톤만 생성하며, 음소거 상태를 localStorage와 동기화합니다.
  */
 
@@ -51,13 +51,22 @@ class SoundManager {
   }
 
   /**
+   * 모바일 브라우저 진동(Haptic) 피드백 (지원 기기에서만 동작, 무음 시 비활성)
+   * @param {number | number[]} pattern
+   */
+  _vibrate(pattern) {
+    if (this.muted) return;
+    try {
+      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+        navigator.vibrate(pattern);
+      }
+    } catch {
+      // 미지원 환경 무시
+    }
+  }
+
+  /**
    * 짧은 단일 톤 재생
-   * @param {number} freq
-   * @param {number} durationSec
-   * @param {OscillatorType} type
-   * @param {number} gainPeak
-   * @param {number} delaySec
-   * @param {number | null} endFreq
    */
   _tone(freq, durationSec, type = 'sine', gainPeak = 0.14, delaySec = 0, endFreq = null) {
     if (this.muted) return;
@@ -88,6 +97,7 @@ class SoundManager {
   }
 
   playTap() {
+    this._vibrate(10);
     this._tone(540, 0.055, 'triangle', 0.11, 0, 660);
   }
 
@@ -99,22 +109,33 @@ class SoundManager {
   }
 
   playSuccess() {
+    this._vibrate(18);
     this._tone(587.33, 0.075, 'triangle', 0.14, 0);
     this._tone(880, 0.11, 'triangle', 0.14, 0.06);
   }
 
+  playSpeedUp() {
+    this._vibrate([15, 25, 25]);
+    this._tone(587.33, 0.06, 'triangle', 0.14, 0);
+    this._tone(783.99, 0.06, 'triangle', 0.14, 0.05);
+    this._tone(1046.5, 0.11, 'triangle', 0.15, 0.1);
+  }
+
   playFail() {
+    this._vibrate([35, 25, 45]);
     this._tone(240, 0.12, 'sawtooth', 0.11, 0, 150);
     this._tone(160, 0.14, 'sawtooth', 0.1, 0.07, 110);
   }
 
   playStart() {
+    this._vibrate(15);
     this._tone(440, 0.065, 'triangle', 0.12, 0);
     this._tone(554.37, 0.065, 'triangle', 0.12, 0.06);
     this._tone(659.25, 0.1, 'triangle', 0.13, 0.12);
   }
 
   playClear() {
+    this._vibrate([25, 40, 60]);
     this._tone(523.25, 0.08, 'triangle', 0.14, 0);
     this._tone(659.25, 0.08, 'triangle', 0.14, 0.08);
     this._tone(783.99, 0.08, 'triangle', 0.14, 0.16);
@@ -122,6 +143,7 @@ class SoundManager {
   }
 
   playGameOver() {
+    this._vibrate([45, 30, 65]);
     this._tone(330, 0.11, 'sawtooth', 0.09, 0, 290);
     this._tone(262, 0.13, 'sawtooth', 0.09, 0.11, 210);
     this._tone(196, 0.2, 'sawtooth', 0.1, 0.23, 140);

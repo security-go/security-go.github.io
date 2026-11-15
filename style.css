@@ -123,7 +123,7 @@ button {
   user-select: none;
   -webkit-user-select: none;
   touch-action: manipulation;
-  transition: transform 0.06s ease, background-color 0.12s ease;
+  transition: transform 0.06s ease, background-color 0.12s ease, box-shadow 0.12s ease;
 }
 
 button:active {
@@ -157,10 +157,10 @@ button:active {
 
 .primary-start-btn {
   width: 100%;
-  min-height: 56px;
+  min-height: 54px;
   background: linear-gradient(180deg, var(--cau-sky) 0%, var(--cau-blue) 100%);
   color: #ffffff;
-  font-size: 1.3rem;
+  font-size: 1.28rem;
   font-weight: 900;
   letter-spacing: -0.02em;
   border-bottom: 4px solid var(--cau-blue-dark);
@@ -170,20 +170,20 @@ button:active {
 .secondary-btn {
   width: 100%;
   min-height: 46px;
-  padding: 0 14px;
+  padding: 0 10px;
   background: var(--bg-card);
   color: var(--cau-blue);
   border: 2px solid var(--cau-blue);
-  font-size: 0.94rem;
+  font-size: 0.88rem;
 }
 
 .ghost-btn {
   width: 100%;
   min-height: 46px;
-  padding: 0 12px;
+  padding: 0 10px;
   background: #dde6f2;
   color: var(--cau-blue-dark);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
 }
 
 .compact-btn {
@@ -235,8 +235,8 @@ button:active {
 }
 
 .title-hero-frame {
-  width: 92px;
-  height: 104px;
+  width: 88px;
+  height: 100px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -291,7 +291,7 @@ button:active {
   border-radius: 999px;
 }
 
-/* 참가자 프로필 입력 카드 (닉네임 + 학과) */
+/* 참가자 프로필 입력 카드 (닉네임 + 학과 자유 입력) */
 .profile-setup-card {
   background: var(--bg-card);
   border: 1.5px solid var(--border-subtle);
@@ -562,9 +562,31 @@ button:active {
   color: var(--cau-blue-dark);
 }
 
+.mg-action-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--cau-blue);
+  color: #ffffff;
+  font-size: 0.76rem;
+  font-weight: 900;
+  pointer-events: none;
+  animation: cuePop 0.25s ease-out;
+  white-space: nowrap;
+}
+
+.mg-action-chip.is-hold {
+  background: #0d9488;
+}
+
+@keyframes cuePop {
+  0% { transform: scale(0.8); opacity: 0.4; }
+  70% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
 .mg-puang-mini {
-  width: 64px;
-  height: 64px;
+  width: 60px;
+  height: 60px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -572,8 +594,8 @@ button:active {
 }
 
 .mg-puang-mini .puang-fallback-circle {
-  width: 46px;
-  height: 46px;
+  width: 44px;
+  height: 44px;
 }
 
 .mg-arena {
@@ -638,6 +660,16 @@ button:active {
   border-radius: 18px;
   background: #0284c7;
   border-bottom-color: #0c4a6e;
+}
+
+.floor-sign-btn.is-picked-ok {
+  background: var(--success) !important;
+  border-bottom-color: #065f46 !important;
+}
+
+.floor-sign-btn.is-picked-bad {
+  background: var(--danger) !important;
+  border-bottom-color: #7f1d1d !important;
 }
 
 /* 2번: 엘리베이터 */
@@ -984,7 +1016,6 @@ button:active {
 
 .g6-stamp.is-overlap {
   background: var(--success);
-  transform: scale(1.06);
 }
 
 /* 200ms 피드백 오버레이 */
@@ -1001,7 +1032,7 @@ button:active {
 .feedback-badge {
   padding: 8px 24px;
   border-radius: 999px;
-  font-size: 1.45rem;
+  font-size: 1.4rem;
   font-weight: 900;
   box-shadow: var(--shadow-md);
 }
@@ -1042,6 +1073,13 @@ button:active {
   border-bottom-color: #115e59;
 }
 
+/* 타이밍 구간 진입 시 레이아웃 변형 없이 초록빛 강조 */
+.action-btn.is-timing-now {
+  background: linear-gradient(180deg, var(--success-bright) 0%, var(--success) 100%);
+  border-bottom-color: #065f46;
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.28), var(--shadow-md);
+}
+
 .action-btn-mode {
   font-size: 0.72rem;
   font-weight: 900;
@@ -1075,7 +1113,7 @@ button:active {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 8px;
+  gap: 7px;
 }
 
 .result-hero-row {
@@ -1083,15 +1121,15 @@ button:active {
   align-items: center;
   gap: 12px;
   background: var(--bg-card);
-  padding: 10px 14px;
+  padding: 9px 12px;
   border-radius: 18px;
   border: 1.5px solid var(--border-subtle);
   box-shadow: var(--shadow-sm);
 }
 
 .result-puang-frame {
-  width: 80px;
-  height: 84px;
+  width: 74px;
+  height: 78px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -1132,7 +1170,7 @@ button:active {
 
 .result-title {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: 1.22rem;
   font-weight: 900;
   color: var(--cau-blue-dark);
 }
@@ -1151,14 +1189,14 @@ button:active {
 .result-score-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
+  gap: 7px;
 }
 
 .score-card {
   background: var(--bg-card);
   border: 1.5px solid var(--border-subtle);
   border-radius: 14px;
-  padding: 9px 12px;
+  padding: 8px 11px;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -1170,51 +1208,64 @@ button:active {
 }
 
 .score-label {
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 800;
   color: var(--text-muted);
 }
 
 .score-value {
-  font-size: 1.3rem;
+  font-size: 1.25rem;
   font-weight: 900;
   color: var(--cau-blue-dark);
   font-variant-numeric: tabular-nums;
 }
 
 .score-subvalue {
-  font-size: 1.02rem;
+  font-size: 1rem;
   font-weight: 800;
   color: var(--text-main);
   font-variant-numeric: tabular-nums;
 }
 
+.result-campus-tip {
+  background: #f0f6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 12px;
+  padding: 6px 10px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--cau-blue-dark);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .result-rank-info {
   background: var(--bg-card);
   border: 1.5px solid var(--border-subtle);
-  border-radius: 14px;
-  padding: 8px 12px;
-  font-size: 0.84rem;
+  border-radius: 12px;
+  padding: 7px 11px;
+  font-size: 0.8rem;
   font-weight: 800;
   color: var(--cau-blue-dark);
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
 }
 
 .result-dept-box {
   background: var(--warning-bg);
-  padding: 9px 12px;
+  padding: 8px 10px;
   border-radius: 14px;
   border: 1.5px solid #fcd34d;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
 .dept-prompt-notice {
   margin: 0;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 900;
   color: #92400e;
 }
@@ -1222,14 +1273,14 @@ button:active {
 .result-actions {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
   flex-shrink: 0;
 }
 
 .result-secondary-row {
   display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 8px;
+  grid-template-columns: 1fr 1fr 0.9fr;
+  gap: 6px;
 }
 
 /* ================= 4. 학과 대항 보기 화면 ================= */
@@ -1283,9 +1334,9 @@ button:active {
   background: var(--bg-card);
   border: 1.5px solid var(--border-subtle);
   border-radius: 14px;
-  padding: 10px 12px;
-  font-size: 0.82rem;
-  line-height: 1.45;
+  padding: 8px 12px;
+  font-size: 0.78rem;
+  line-height: 1.4;
   color: var(--text-muted);
   flex-shrink: 0;
 }
@@ -1378,16 +1429,16 @@ button:active {
     padding: 8px 12px;
   }
   .title-hero-frame {
-    width: 72px;
-    height: 80px;
+    width: 70px;
+    height: 78px;
   }
   .profile-setup-card {
     padding: 9px 12px;
     gap: 6px;
   }
   .primary-start-btn {
-    min-height: 50px;
-    font-size: 1.2rem;
+    min-height: 48px;
+    font-size: 1.18rem;
   }
   .action-btn {
     min-height: 68px;

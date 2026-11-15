@@ -102,9 +102,11 @@
    - 각 줄에는 `자동 별칭`, `학과 이름`, `시간`, `단계`만 표시하며 내 기록이 목록에 있으면 그 줄만 강조한다.
    - 문구는 반드시 `"학과 최고 기록 대항"`으로 표기하여 인원수 합산 경쟁으로 오해받지 않게 한다.
 
-## 8. 학과 데이터 및 자동 별칭 규칙
-- 학과는 자유 입력이 아니라 제작자가 제공하는 목록(`{ code, name, campus }`, `campus`는 `"seoul"` 또는 `"anseong"`)에서만 선택한다. 임의로 학과명을 추측해 채우지 말고, 샘플 데이터 구조를 분리해 제작자가 쉽게 교체할 수 있게 한다.
-- 별칭(nickname)은 고정 단어 목록(`"정문"`, `"후문"`, `"청룡"`, `"B5"`, `"6층"`, `"310"`) 중 조합 + 난수 숫자로 1회 자동 생성(예: `"후문6층#184"`)하여 `localStorage`에 영구 유지한다.
+## 8. 학과 및 별칭(닉네임) 자유 입력·정규화 규칙
+- **별칭(nickname):** 초기 접속 시 고정 단어 목록(`"정문"`, `"후문"`, `"청룡"`, `"B5"`, `"6층"`, `"310"`) 조합 + 난수 숫자(예: `"후문6층#184"`)로 기본 생성되며, 사용자가 직접 `2~24자` 범위에서 자유롭게 수정하거나 랜덤 재생성하여 `localStorage`(`cau60.v1.nickname`)에 영구 유지한다.
+- **학과(department):** 다양한 학과/학부를 모두 수용할 수 있도록 **완전 자유 텍스트 입력(`2~24자`)** 방식을 사용한다.
+  - 화면 표시용 학과명(`departmentName`)은 앞뒤 공백 제거 및 연속 공백 1칸 정규화 문자열을 사용한다.
+  - Firebase 집계용 키(`departmentCode`)는 입력된 학과명에서 모든 공백을 제거하고 영문을 소문자화한 정규화 문자열(`2~32자`, `/^[가-힣a-z0-9_-]{2,32}$/`)을 사용하여 `"소프트웨어 학부"`와 `"소프트웨어학부"`가 동일한 학과 문서로 집계되게 한다.
 
 ## 9. 저장소 명세 (`localStorage` 및 Firebase)
 ### 9.1 `localStorage` (키 접두사: `cau60.v1.`)
@@ -115,14 +117,14 @@
 ### 9.2 Firebase (2단계 연동: Anonymous Auth + Cloud Firestore)
 - 실시간 리스너(`onSnapshot`) 사용 금지. 단발성 읽기(`getDocs`, `getDoc`)만 수행하고 결과는 60초간 메모리에 캐싱한다.
 - **컬렉션 구조:**
-  - `scores/{uid}`: `{ nickname, departmentCode, survivalMs, stage, mode: "standard", version: "v1", updatedAt }`
-  - `departmentBest/{departmentCode}`: `{ departmentCode, survivalMs, stage, nickname, uid, mode: "standard", version: "v1", updatedAt }`
+  - `scores/{uid}`: `{ nickname, departmentCode, departmentName, survivalMs, stage, mode: "standard", version: "v1", updatedAt }`
+  - `departmentBest/{departmentCode}`: `{ departmentCode, departmentName, survivalMs, stage, nickname, uid, mode: "standard", version: "v1", updatedAt }`
 - **제출 및 갱신 조건:**
-  - 학과가 선택되어 있고(`departments` 목록 내 유효 코드), 익명 인증이 완료되었으며, 이 브라우저의 개인 최고 기록을 경신했을 때만 `scores/{uid}`에 제출한다.
+  - 학과가 유효하게 입력되어 있고(`2~24자`), 익명 인증이 완료되었으며, 이 브라우저의 개인 최고 기록을 경신했을 때만 `scores/{uid}`에 제출한다.
   - `departmentBest/{departmentCode}`는 해당 학과의 기존 `survivalMs`보다 길거나(같으면 `stage`가 더 클 때만) 갱신한다.
 - **쿼리 및 정렬 기준:**
   - 목록 조회는 항상 `limit(20)` 이하로만 요청한다 (`mode == "standard"`, `version == "v1"`).
   - 정렬 우선순위: `survivalMs` 내림차순 → `stage` 내림차순 → `updatedAt` 오름차순(먼저 달성한 기록 우선).
 - **보안 규칙(Security Rules) 검증 범위:**
   - 읽기: `limit <= 20` 허용.
-  - 쓰기(`create`, `update`): 인증된 사용자, `survivalMs`는 `0 <= value <= 60000` 정수, `stage`는 `0 <= value <= 150` 정수, `mode == "standard"`, `version == "v1"`, `departmentCode`는 영문 소문자/숫자/밑줄 2~32자, `nickname` 2~24자, 기존 기록보다 더 높은 기록일 때만 덮어쓰기 허용, `delete` 전면 거부.
+  - 쓰기(`create`, `update`): 인증된 사용자, `survivalMs`는 `0 <= value <= 60000` 정수, `stage`는 `0 <= value <= 150` 정수, `mode == "standard"`, `version == "v1"`, `departmentCode`는 한글/영문소문자/숫자/밑줄/하이픈 `2~32자`(`^[가-힣a-z0-9_-]{2,32}$`), `departmentName` `2~24자`, `nickname` `2~24자`, 기존 기록보다 더 높은 기록일 때만 덮어쓰기 허용, `delete` 전면 거부.
