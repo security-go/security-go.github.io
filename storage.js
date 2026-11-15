@@ -59,16 +59,23 @@ function parseNonNegativeInt(raw, max) {
 }
 
 /**
- * 고정 단어 목록 조합 + 난수 숫자로 별칭을 생성해 영구 유지합니다.
- * 예: "후문6층#184"
+ * 닉네임 문자열을 정리하고 유효 범위(2~24자)를 검증합니다.
+ * @param {string} raw
+ * @returns {string | null}
+ */
+export function sanitizeNickname(raw) {
+  if (typeof raw !== 'string') return null;
+  const cleaned = raw.replace(/\s+/g, ' ').trim();
+  if (cleaned.length < 2 || cleaned.length > 24) return null;
+  return cleaned;
+}
+
+/**
+ * 고정 단어 목록("정문", "후문", "청룡", "B5", "6층", "310") 조합 + 난수 숫자로
+ * 새 랜덤 별칭을 생성하고 저장합니다. (예: "후문6층#184")
  * @returns {string}
  */
-export function getOrCreateNickname() {
-  const existing = safeGet(STORAGE_KEYS.NICKNAME);
-  if (existing && existing.length >= 2 && existing.length <= 24) {
-    return existing;
-  }
-
+export function generateRandomNickname() {
   const firstIdx = Math.floor(Math.random() * NICKNAME_TOKENS.length);
   let secondIdx = Math.floor(Math.random() * NICKNAME_TOKENS.length);
   if (secondIdx === firstIdx) {
@@ -77,7 +84,36 @@ export function getOrCreateNickname() {
   const num = Math.floor(100 + Math.random() * 900);
   const generated = `${NICKNAME_TOKENS[firstIdx]}${NICKNAME_TOKENS[secondIdx]}#${num}`;
   safeSet(STORAGE_KEYS.NICKNAME, generated);
+  syncPendingSubmitProfile({ nickname: generated });
   return generated;
+}
+
+/**
+ * 저장된 별칭이 있으면 반환하고, 없으면 자동 생성해 영구 유지합니다.
+ * @returns {string}
+ */
+export function getOrCreateNickname() {
+  const existing = sanitizeNickname(safeGet(STORAGE_KEYS.NICKNAME) || '');
+  if (existing) {
+    return existing;
+  }
+  return generateRandomNickname();
+}
+
+/**
+ * 사용자가 입력한 별칭(2~24자)을 저장합니다.
+ * 유효하지 않으면 기존(또는 자동 생성된) 별칭을 유지합니다.
+ * @param {string} rawNickname
+ * @returns {{ ok: boolean, nickname: string }}
+ */
+export function setSavedNickname(rawNickname) {
+  const valid = sanitizeNickname(rawNickname);
+  if (!valid) {
+    return { ok: false, nickname: getOrCreateNickname() };
+  }
+  safeSet(STORAGE_KEYS.NICKNAME, valid);
+  syncPendingSubmitProfile({ nickname: valid });
+  return { ok: true, nickname: valid };
 }
 
 /**
@@ -169,7 +205,9 @@ export function setSavedDepartmentCode(code) {
   if (!isValidDepartmentCode(code)) {
     return false;
   }
-  return safeSet(STORAGE_KEYS.DEPARTMENT_CODE, code);
+  const ok = safeSet(STORAGE_KEYS.DEPARTMENT_CODE, code);
+  syncPendingSubmitProfile({ departmentCode: code });
+  return ok;
 }
 
 /**
@@ -215,4 +253,17 @@ export function setPendingSubmit(payload) {
       createdAt: payload.createdAt || Date.now(),
     })
   );
+}
+
+/**
+ * 사용자가 닉네임이나 학과를 변경했을 때 대기 중인 pendingSubmit이 있으면 함께 최신화합니다.
+ */
+function syncPendingSubmitProfile({ nickname, departmentCode }) {
+  const pending = getPendingSubmit();
+  if (!pending) return;
+  setPendingSubmit({
+    ...pending,
+    nickname: nickname || pending.nickname,
+    departmentCode: departmentCode || pending.departmentCode,
+  });
 }

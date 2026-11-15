@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#004b93" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>1교시 전 60초</title>
   <link rel="stylesheet" href="./style.css" />
 </head>
@@ -11,7 +14,7 @@
     <!-- ================= 1. 타이틀 화면 ================= -->
     <section id="view-title" class="view view-title is-active" aria-label="타이틀 화면">
       <header class="top-utility-row">
-        <div id="title-nickname-badge" class="nickname-pill" aria-label="내 별칭"></div>
+        <div id="title-nickname-badge" class="nickname-pill" aria-label="현재 설정된 닉네임"></div>
         <button id="btn-mute-title" type="button" class="icon-btn mute-btn" aria-label="효과음 음소거 전환" aria-pressed="false">
           <span class="mute-icon" aria-hidden="true">🔊</span>
           <span class="mute-text">소리</span>
@@ -19,24 +22,56 @@
       </header>
 
       <main class="title-main">
-        <div class="title-badge-group">
-          <p class="campus-tag">중앙대학교 캠퍼스 마이크로게임</p>
-          <h1 class="game-title">〈1교시 전 60초〉</h1>
-          <p id="title-top-dept-banner" class="top-dept-banner" hidden></p>
+        <div class="title-hero-card">
+          <div class="title-hero-frame">
+            <img id="title-puang-img" class="puang-img" alt="푸앙 기본형" />
+            <div id="title-puang-fallback" class="puang-fallback-circle" hidden aria-hidden="true"></div>
+          </div>
+          <div class="title-badge-group">
+            <p class="campus-tag">중앙대학교 캠퍼스 아케이드</p>
+            <h1 class="game-title">〈1교시 전 60초〉</h1>
+            <p id="title-top-dept-banner" class="top-dept-banner" hidden></p>
+            <div id="title-best-summary" class="best-summary-pill" hidden></div>
+          </div>
         </div>
 
-        <div class="title-hero-frame">
-          <img id="title-puang-img" class="puang-img" alt="푸앙 기본형" />
-          <div id="title-puang-fallback" class="puang-fallback-circle" hidden aria-hidden="true"></div>
-        </div>
+        <div class="profile-setup-card" aria-label="닉네임 및 학과 입력">
+          <div class="profile-card-header">
+            <span class="profile-card-title">참가자 프로필 설정</span>
+            <span class="profile-card-sub">학과 대항 랭킹 기록용</span>
+          </div>
 
-        <div id="title-best-summary" class="best-summary-pill" hidden></div>
+          <div class="field-group">
+            <label for="title-nickname-input" class="field-label">닉네임 (2~24자)</label>
+            <div class="nickname-input-row">
+              <input
+                id="title-nickname-input"
+                type="text"
+                class="text-input"
+                maxlength="24"
+                minlength="2"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+                placeholder="예: 후문6층#184"
+              />
+              <button
+                id="btn-random-nickname"
+                type="button"
+                class="random-nick-btn"
+                aria-label="랜덤 닉네임 생성"
+                title="랜덤 닉네임 생성"
+              >랜덤</button>
+            </div>
+          </div>
 
-        <div class="dept-select-box">
-          <label for="title-dept-select" class="dept-label">학과 선택 (선택 사항)</label>
-          <select id="title-dept-select" class="dept-select">
-            <option value="">학과 미선택 (바로 플레이 가능)</option>
-          </select>
+          <div class="field-group">
+            <label for="title-dept-select" class="field-label">소속 학과 (미선택 시에도 바로 시작 가능)</label>
+            <select id="title-dept-select" class="dept-select">
+              <option value="">학과 미선택 (바로 플레이 가능)</option>
+            </select>
+          </div>
         </div>
       </main>
 
@@ -75,7 +110,7 @@
         </div>
 
         <div id="microgame-board" class="microgame-board">
-          <!-- 동적 마이크로게임 콘텐츠가 여기에 렌더링됩니다 -->
+          <!-- 동적 마이크로게임 콘텐츠 -->
         </div>
 
         <div id="feedback-overlay" class="feedback-overlay" hidden aria-hidden="true">
@@ -85,6 +120,7 @@
 
       <footer class="play-controls">
         <button id="btn-action" type="button" class="action-btn">
+          <span id="btn-action-mode" class="action-btn-mode">TAP</span>
           <span id="btn-action-label" class="action-btn-label">탭</span>
         </button>
       </footer>
@@ -107,19 +143,22 @@
             <div id="result-puang-fallback" class="puang-fallback-circle" hidden aria-hidden="true"></div>
           </div>
           <div class="result-headline">
-            <span id="result-status-pill" class="status-pill">종료</span>
+            <div class="result-pill-row">
+              <span id="result-status-pill" class="status-pill">종료</span>
+              <span id="result-new-best-badge" class="new-best-badge" hidden>신기록!</span>
+            </div>
             <h2 id="result-title-text" class="result-title">수업 도착!</h2>
-            <span id="result-new-best-badge" class="new-best-badge" hidden>신기록!</span>
+            <p id="result-dept-summary" class="result-dept-summary"></p>
           </div>
         </div>
 
         <div class="result-score-grid">
           <div class="score-card score-card-main">
-            <span class="score-label">버틴 시간</span>
+            <span class="score-label">이번 판 생존 시간</span>
             <strong id="result-survival-text" class="score-value">0.00초</strong>
           </div>
           <div class="score-card score-card-main">
-            <span class="score-label">성공 단계</span>
+            <span class="score-label">이번 판 성공 단계</span>
             <strong id="result-stage-text" class="score-value">0단계</strong>
           </div>
           <div class="score-card">
@@ -134,7 +173,7 @@
 
         <div id="result-rank-info" class="result-rank-info" hidden></div>
 
-        <div id="result-dept-prompt" class="dept-select-box result-dept-box" hidden>
+        <div id="result-dept-prompt" class="result-dept-box" hidden>
           <p class="dept-prompt-notice">학과를 고르면 학과 대항에 올라갑니다</p>
           <select id="result-dept-select" class="dept-select" aria-label="학과 선택">
             <option value="">학과 선택하기</option>
@@ -146,7 +185,7 @@
         <button id="btn-retry" type="button" class="primary-start-btn">다시 하기</button>
         <div class="result-secondary-row">
           <button id="btn-open-leaderboard-result" type="button" class="secondary-btn">학과 대항 보기</button>
-          <button id="btn-go-title" type="button" class="ghost-btn">타이틀</button>
+          <button id="btn-go-title" type="button" class="ghost-btn">닉네임·학과 변경</button>
         </div>
       </footer>
     </section>

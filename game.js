@@ -6,6 +6,9 @@ import { DEPARTMENTS, getDepartmentName, isValidDepartmentCode } from './departm
 import { PUANG_STATE_MAP, setPuangImage, preloadPuangAssets } from './assets.js';
 import {
   getOrCreateNickname,
+  generateRandomNickname,
+  setSavedNickname,
+  sanitizeNickname,
   getPersonalBest,
   checkAndUpdatePersonalBest,
   getSavedDepartmentCode,
@@ -47,6 +50,8 @@ const dom = {
     leaderboard: document.getElementById('view-leaderboard'),
   },
   titleNickname: document.getElementById('title-nickname-badge'),
+  titleNicknameInput: document.getElementById('title-nickname-input'),
+  btnRandomNickname: document.getElementById('btn-random-nickname'),
   titleTopDeptBanner: document.getElementById('title-top-dept-banner'),
   titlePuangImg: document.getElementById('title-puang-img'),
   titlePuangFallback: document.getElementById('title-puang-fallback'),
@@ -65,6 +70,7 @@ const dom = {
   feedbackOverlay: document.getElementById('feedback-overlay'),
   feedbackBadge: document.getElementById('feedback-badge'),
   btnAction: document.getElementById('btn-action'),
+  btnActionMode: document.getElementById('btn-action-mode'),
   btnActionLabel: document.getElementById('btn-action-label'),
 
   resultNickname: document.getElementById('result-nickname-badge'),
@@ -72,6 +78,7 @@ const dom = {
   resultPuangFallback: document.getElementById('result-puang-fallback'),
   resultStatusPill: document.getElementById('result-status-pill'),
   resultTitleText: document.getElementById('result-title-text'),
+  resultDeptSummary: document.getElementById('result-dept-summary'),
   resultNewBestBadge: document.getElementById('result-new-best-badge'),
   resultSurvivalText: document.getElementById('result-survival-text'),
   resultStageText: document.getElementById('result-stage-text'),
@@ -132,7 +139,7 @@ function formatSeconds(ms, decimals = 2) {
 }
 
 function populateDepartmentSelects() {
-  const selects = [dom.titleDeptSelect, dom.resultDeptSelect];
+  const selects = [dom.titleDeptSelect, dom.resultDeptSelect].filter(Boolean);
   for (const select of selects) {
     while (select.options.length > 1) {
       select.remove(1);
@@ -141,11 +148,41 @@ function populateDepartmentSelects() {
       const opt = document.createElement('option');
       opt.value = dept.code;
       const campusLabel = dept.campus === 'anseong' ? '안성' : '서울';
-      opt.textContent = `${dept.name} (${campusLabel})`;
+      opt.textContent = `${dept.name} · ${campusLabel}`;
       select.appendChild(opt);
     }
     select.value = appState.departmentCode || '';
   }
+}
+
+function syncProfileUI() {
+  const deptName = getDepartmentName(appState.departmentCode);
+  const pillText = isValidDepartmentCode(appState.departmentCode)
+    ? `${appState.nickname} · ${deptName}`
+    : appState.nickname;
+
+  if (dom.titleNickname) dom.titleNickname.textContent = pillText;
+  if (dom.resultNickname) dom.resultNickname.textContent = pillText;
+  if (dom.titleNicknameInput && document.activeElement !== dom.titleNicknameInput) {
+    dom.titleNicknameInput.value = appState.nickname;
+  }
+  if (dom.titleDeptSelect) dom.titleDeptSelect.value = appState.departmentCode || '';
+  if (dom.resultDeptSelect) dom.resultDeptSelect.value = appState.departmentCode || '';
+  if (dom.resultDeptSummary) {
+    dom.resultDeptSummary.textContent = `${appState.nickname} · ${deptName}`;
+  }
+}
+
+function commitNicknameFromInput() {
+  if (!dom.titleNicknameInput) return;
+  const candidate = sanitizeNickname(dom.titleNicknameInput.value);
+  if (candidate) {
+    const res = setSavedNickname(candidate);
+    appState.nickname = res.nickname;
+  } else {
+    dom.titleNicknameInput.value = appState.nickname;
+  }
+  syncProfileUI();
 }
 
 function syncMuteButtonsUI() {
@@ -164,8 +201,7 @@ function setDepartmentCode(nextCode) {
   const valid = isValidDepartmentCode(nextCode) ? nextCode : null;
   appState.departmentCode = valid;
   setSavedDepartmentCode(valid);
-  dom.titleDeptSelect.value = valid || '';
-  dom.resultDeptSelect.value = valid || '';
+  syncProfileUI();
 }
 
 function showView(viewName) {
@@ -179,14 +215,13 @@ function showView(viewName) {
 }
 
 async function refreshTitleScreen() {
-  dom.titleNickname.textContent = appState.nickname;
-  dom.titleDeptSelect.value = appState.departmentCode || '';
+  syncProfileUI();
   setPuangImage(dom.titlePuangImg, dom.titlePuangFallback, PUANG_STATE_MAP.title, '푸앙 기본형');
 
   const best = getPersonalBest();
   if (best.bestSurvivalMs > 0 || best.bestStage > 0) {
     dom.titleBestSummary.hidden = false;
-    dom.titleBestSummary.textContent = `내 최고 기록: ${formatSeconds(best.bestSurvivalMs)} · ${best.bestStage}단계`;
+    dom.titleBestSummary.textContent = `최고 기록: ${formatSeconds(best.bestSurvivalMs)} · ${best.bestStage}단계`;
   } else {
     dom.titleBestSummary.hidden = true;
   }
@@ -222,6 +257,7 @@ function updateHud(now) {
 }
 
 function setActionButtonMode(mode, label) {
+  dom.btnAction.dataset.mode = mode;
   if (mode === 'hidden') {
     dom.btnAction.classList.add('is-hidden-for-game1');
     dom.btnAction.disabled = true;
@@ -232,10 +268,14 @@ function setActionButtonMode(mode, label) {
     dom.btnAction.removeAttribute('aria-hidden');
   }
   dom.btnAction.classList.remove('is-holding');
+  if (dom.btnActionMode) {
+    dom.btnActionMode.textContent = mode === 'hold' ? 'HOLD · 누르고 있기' : 'TAP · 터치';
+  }
   dom.btnActionLabel.textContent = label || '';
 }
 
 function startRun() {
+  commitNicknameFromInput();
   if (document.activeElement && typeof document.activeElement.blur === 'function') {
     document.activeElement.blur();
   }
@@ -370,8 +410,8 @@ function setupGame1() {
     laneEntries.push({
       lane,
       btn,
-      phase: Math.random() * Math.PI * 2,
-      speed: 2.1 + Math.random() * 1.3,
+      phase: (i * 2.1) + Math.random() * 1.2,
+      speed: 2.2 + i * 0.45,
     });
   }
 
@@ -406,7 +446,7 @@ function setupGame2() {
 
   const chip = document.createElement('div');
   chip.className = 'g2-status-chip';
-  chip.textContent = '대기';
+  chip.textContent = '닫힘';
 
   const puang = createPuangElement('g2-interior', PUANG_STATE_MAP.game2, '푸앙');
   const doorLeft = document.createElement('div');
@@ -434,18 +474,19 @@ function setupGame2() {
 
 // 3번: 국그릇 (하단 버튼 홀드, 창 끝나는 시점에만 판정)
 function setupGame3() {
-  setActionButtonMode('hold', '잡기 (누르기)');
+  setActionButtonMode('hold', '식판 잡기');
 
   const header = document.createElement('div');
   header.className = 'mg-header';
   const keyword = document.createElement('div');
   keyword.className = 'mg-keyword';
   keyword.textContent = '국그릇';
-  const puang = createPuangElement('mg-puang-mini', PUANG_STATE_MAP.game3, '푸앙');
-  header.append(keyword, puang.wrap);
+  header.appendChild(keyword);
 
   const arena = document.createElement('div');
   arena.className = 'mg-arena g3-wrap';
+
+  const puang = createPuangElement('g3-hero-puang', PUANG_STATE_MAP.game3, '푸앙');
 
   const trayStage = document.createElement('div');
   trayStage.className = 'g3-tray-stage';
@@ -455,19 +496,20 @@ function setupGame3() {
 
   const safeZone = document.createElement('div');
   safeZone.className = 'g3-safe-zone';
+  safeZone.textContent = '중앙';
 
   const bowl = document.createElement('div');
   bowl.className = 'g3-bowl';
 
   tray.append(safeZone, bowl);
   trayStage.appendChild(tray);
-  arena.appendChild(trayStage);
+  arena.append(puang.wrap, trayStage);
   dom.microgameBoard.append(header, arena);
 
   const tiltDir = Math.random() < 0.5 ? 1 : -1;
   appState.mg = {
     tiltDir,
-    bowlPos: tiltDir * 0.22,
+    bowlPos: tiltDir * 0.48,
     safeRadius: 0.32,
   };
   appState.mgNodes = {
@@ -508,8 +550,8 @@ function setupGame4() {
       const step = document.createElement('div');
       step.className = 'g4-step';
       step.style.left = `${(i / steps) * 100}%`;
-      step.style.width = `${100 / steps + 0.5}%`;
-      step.style.height = `${16 + i * 15}px`;
+      step.style.width = `${100 / steps + 1}%`;
+      step.style.height = `${18 + i * 14}px`;
       stairs.appendChild(step);
     }
     wrap.appendChild(stairs);
@@ -523,6 +565,7 @@ function setupGame4() {
   targetZone.className = 'g4-target-zone';
   targetZone.style.left = `${goalStart * 100}%`;
   targetZone.style.width = `${(goalEnd - goalStart) * 100}%`;
+  targetZone.style.bottom = isUphill ? '64px' : '18px';
   targetZone.textContent = '문';
 
   const runner = createPuangElement('g4-runner', PUANG_STATE_MAP.game4, '달리는 푸앙');
@@ -545,7 +588,7 @@ function setupGame4() {
 
 // 5번: 우산 (하단 버튼 홀드 - 엄격 경계 판정)
 function setupGame5() {
-  setActionButtonMode('hold', '우산 (누르기)');
+  setActionButtonMode('hold', '우산 펼치기');
 
   const header = document.createElement('div');
   header.className = 'mg-header';
@@ -610,11 +653,12 @@ function setupGame6() {
   const keyword = document.createElement('div');
   keyword.className = 'mg-keyword';
   keyword.textContent = '출석 도장';
-  const puang = createPuangElement('mg-puang-mini', PUANG_STATE_MAP.game6, '열공 푸앙');
-  header.append(keyword, puang.wrap);
+  header.appendChild(keyword);
 
   const arena = document.createElement('div');
-  arena.className = 'mg-arena';
+  arena.className = 'mg-arena g6-wrap';
+
+  const puang = createPuangElement('g6-hero-puang', PUANG_STATE_MAP.game6, '열공 푸앙');
 
   const targetStart = 0.42;
   const targetEnd = 0.72;
@@ -633,7 +677,7 @@ function setupGame6() {
   stamp.textContent = '도장';
 
   track.append(target, stamp);
-  arena.appendChild(track);
+  arena.append(puang.wrap, track);
   dom.microgameBoard.append(header, arena);
 
   appState.mg = {
@@ -658,7 +702,7 @@ function updateMicrogame(p, dtSec) {
     const elapsedSec = (performance.now() - appState.microgameStartTime) / 1000;
     for (const item of mg.lanes) {
       const laneW = item.lane.clientWidth || 260;
-      const btnW = item.btn.offsetWidth || 78;
+      const btnW = item.btn.offsetWidth || 88;
       const maxX = Math.max(8, laneW - btnW - 8);
       const ratio = 0.5 + 0.5 * Math.sin(elapsedSec * item.speed + item.phase);
       const x = 4 + ratio * maxX;
@@ -671,10 +715,10 @@ function updateMicrogame(p, dtSec) {
     const isOpen = p >= mg.openStart && p <= mg.openEnd;
     let openAmount = 0;
     if (isOpen) {
-      if (p < mg.openStart + 0.08) {
-        openAmount = (p - mg.openStart) / 0.08;
-      } else if (p > mg.openEnd - 0.08) {
-        openAmount = (mg.openEnd - p) / 0.08;
+      if (p < mg.openStart + 0.06) {
+        openAmount = (p - mg.openStart) / 0.06;
+      } else if (p > mg.openEnd - 0.06) {
+        openAmount = (mg.openEnd - p) / 0.06;
       } else {
         openAmount = 1;
       }
@@ -689,19 +733,26 @@ function updateMicrogame(p, dtSec) {
   }
 
   if (id === 3) {
+    // SPEC 6.3: 식판이 기울며 국그릇이 한쪽으로 미끄러진다.
+    // 하단 버튼을 누르고 있는(Hold) 동안 그릇이 중앙으로 돌아오고, 손을 떼면 다시 미끄러진다.
     const windowSec = appState.windowMs / 1000;
-    const driftSpeed = 0.85 / windowSec;
-    const holdSpeed = 1.05 / windowSec;
+    const slideOutSpeed = 0.95 / windowSec;
+    const returnToCenterSpeed = 1.35 / windowSec;
 
     if (appState.isHolding) {
-      mg.bowlPos -= mg.tiltDir * holdSpeed * dtSec;
+      const step = returnToCenterSpeed * dtSec;
+      if (Math.abs(mg.bowlPos) <= step) {
+        mg.bowlPos = 0;
+      } else {
+        mg.bowlPos -= Math.sign(mg.bowlPos) * step;
+      }
       sound.playHoldTick();
     } else {
-      mg.bowlPos += mg.tiltDir * driftSpeed * dtSec;
+      mg.bowlPos += mg.tiltDir * slideOutSpeed * dtSec;
     }
     mg.bowlPos = Math.max(-1, Math.min(1, mg.bowlPos));
 
-    const trayAngle = appState.isHolding ? -mg.tiltDir * 8 : mg.tiltDir * 8;
+    const trayAngle = appState.isHolding ? 0 : mg.tiltDir * 9;
     nodes.tray.style.transform = `rotate(${trayAngle}deg)`;
 
     const trayW = nodes.tray.clientWidth || 260;
@@ -714,7 +765,7 @@ function updateMicrogame(p, dtSec) {
   if (id === 4) {
     const wrapW = nodes.wrap.clientWidth || 280;
     const x = p * wrapW;
-    const y = mg.isUphill ? -(p * 74) : -14;
+    const y = mg.isUphill ? -(p * 64) : 0;
     nodes.runner.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
     return;
   }
@@ -739,9 +790,7 @@ function updateMicrogame(p, dtSec) {
 
     const roadW = nodes.road.clientWidth || 280;
     const x = p * roadW;
-    const y = p * 24;
-    nodes.walker.style.left = '0px';
-    nodes.walker.style.top = '42px';
+    const y = p * 22;
     nodes.walker.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
 
     const umbrellaVisible = appState.isHolding;
@@ -960,10 +1009,10 @@ function renderResultScreen() {
   const res = appState.lastRunResult;
   if (!res) return;
 
-  dom.resultNickname.textContent = appState.nickname;
+  syncProfileUI();
 
   const isClear = res.reason === 'clear';
-  dom.resultStatusPill.textContent = isClear ? '60초 완주!' : '등교 실패';
+  dom.resultStatusPill.textContent = isClear ? '60초 완주!' : '등교 종료';
   dom.resultTitleText.textContent = isClear ? '1교시 세이프!' : '지각 위기!';
   dom.resultNewBestBadge.hidden = !res.isNewBest;
 
@@ -1032,6 +1081,7 @@ async function refreshResultRankComparison() {
 }
 
 async function openLeaderboard(fromView) {
+  commitNicknameFromInput();
   appState.previousViewBeforeLeaderboard = fromView;
   showView('leaderboard');
   await renderLeaderboard();
@@ -1054,7 +1104,7 @@ async function renderLeaderboard() {
   if (!data.configured) {
     dom.leaderboardStatus.hidden = false;
     dom.leaderboardStatus.textContent =
-      '현재 로컬 모드로 실행 중입니다. Firebase 설정을 연결하면 전체 개인 상위 20위와 학과 최고 기록 대항이 표시됩니다.';
+      '현재 로컬 모드로 실행 중입니다. Firebase 설정을 연결하면 입력한 닉네임·학과로 전체 개인 상위 20위와 학과 최고 기록 대항이 기록됩니다.';
     return;
   }
 
@@ -1118,6 +1168,34 @@ function bindEvents() {
     btn.addEventListener('click', () => {
       sound.toggleMute();
       syncMuteButtonsUI();
+    });
+  }
+
+  if (dom.titleNicknameInput) {
+    dom.titleNicknameInput.addEventListener('input', (e) => {
+      const candidate = sanitizeNickname(e.target.value);
+      if (candidate) {
+        const res = setSavedNickname(candidate);
+        appState.nickname = res.nickname;
+        syncProfileUI();
+      }
+    });
+    dom.titleNicknameInput.addEventListener('change', () => {
+      commitNicknameFromInput();
+    });
+    dom.titleNicknameInput.addEventListener('blur', () => {
+      commitNicknameFromInput();
+    });
+  }
+
+  if (dom.btnRandomNickname) {
+    dom.btnRandomNickname.addEventListener('click', () => {
+      sound.playTap();
+      appState.nickname = generateRandomNickname();
+      if (dom.titleNicknameInput) {
+        dom.titleNicknameInput.value = appState.nickname;
+      }
+      syncProfileUI();
     });
   }
 
