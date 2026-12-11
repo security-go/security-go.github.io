@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light dark" />
-  <meta name="description" content="mungsplay — www.mungsplay.me에서 새로 시작하는 블로그. 백엔드, LLM, AI 에이전트에 대해 씁니다." />
-  <title>mungsplay — 새로 시작하는 블로그</title>
+  <meta name="description" content="mungsplay — AI와 Security를 다루는 엔지니어 블로그. 최신 기술과 트렌드를 실무 관점에서 정리합니다." />
+  <title>mungsplay — AI &amp; Security 엔지니어 블로그</title>
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -14,6 +14,7 @@
       <a class="brand" href="./index.html">mungsplay</a>
       <nav class="site-nav" aria-label="주요 메뉴">
         <a href="./index.html" aria-current="page">홈</a>
+        <a href="#topics">주제</a>
         <a href="#posts">글 목록</a>
       </nav>
       <button id="theme-toggle" class="theme-toggle" type="button" aria-label="테마 전환">다크 모드</button>
@@ -22,17 +23,35 @@
 
   <main class="container">
     <section class="hero">
-      <p class="eyebrow">www.mungsplay.me</p>
-      <h1>새로 시작하는 블로그</h1>
-      <p class="lede">개발하면서 배우고, 만들고, 부딪힌 것을 정리하는 곳입니다. 앞으로 백엔드, LLM, AI 에이전트를 중심으로 글을 쓸 예정입니다.</p>
+      <p class="eyebrow">AI · Security · 최신 기술 트렌드</p>
+      <h1>AI와 Security, 실무에서 배우는 것들</h1>
+      <p class="lede">엔지니어로 일하면서 배우는 AI와 보안, 최신 기술 트렌드를 정리하는 블로그입니다. 이론만 나열하지 않고, 실제로 써보고 부딪히고 검증한 내용을 남깁니다.</p>
+    </section>
+
+    <section id="topics" class="topics" aria-label="다루는 주제">
+      <h2>다루는 주제</h2>
+      <div class="topic-grid">
+        <article class="topic-card">
+          <h3>AI</h3>
+          <p>LLM과 AI 에이전트를 실무에 적용하며 알게 된 것, 프롬프트와 시스템 설계, 운영하면서 생긴 문제를 다룹니다.</p>
+        </article>
+        <article class="topic-card">
+          <h3>Security</h3>
+          <p>AI 시대의 보안 위협과 방어, 안전한 시스템 설계, 취약점과 대응 과정을 엔지니어 관점에서 정리합니다.</p>
+        </article>
+        <article class="topic-card">
+          <h3>최신 기술 트렌드</h3>
+          <p>새로 나오는 기술과 도구를 직접 써보고, 무엇이 실무에 도움이 되는지, 무엇은 아직 이른지 구분해 정리합니다.</p>
+        </article>
+      </div>
     </section>
 
     <section id="posts" class="post-list-section" aria-label="글 목록">
       <h2>글 목록</h2>
       <article class="post-card">
-        <p class="post-meta"><time datetime="2026-12-11">2026년 12월 11일</time> · 백엔드 · LLM · AI 에이전트</p>
+        <p class="post-meta"><time datetime="2026-12-11">2026년 12월 11일</time> · AI · Security</p>
         <h3><a href="./posts/2026-12-11-welcome.html">새 블로그를 시작합니다</a></h3>
-        <p class="post-excerpt">이 사이트를 비우고 블로그로 새로 시작합니다. 앞으로 어떤 글을 쓸지, 어떤 방향으로 운영할지 정리했습니다.</p>
+        <p class="post-excerpt">AI와 Security를 중심으로, 엔지니어의 실무와 최신 기술 트렌드를 정리하는 블로그로 새로 시작합니다.</p>
         <a class="read-more" href="./posts/2026-12-11-welcome.html">글 읽기 →</a>
       </article>
     </section>
@@ -40,7 +59,7 @@
 
   <footer class="site-footer">
     <div class="container">
-      <p>© 2026 mungsplay · www.mungsplay.me</p>
+      <p>© 2026 mungsplay · security-go.github.io</p>
     </div>
   </footer>
 

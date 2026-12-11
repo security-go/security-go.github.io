@@ -1,17 +1,23 @@
-# mungsplay
+# mungsplay — AI & Security 엔지니어 블로그
 
-www.mungsplay.me 블로그용 저장소입니다. GitHub Pages 정적 블로그이며, 순수 HTML/CSS/Vanilla JS만 사용합니다. 빌드 도구는 없습니다.
+AI와 Security를 다루는 엔지니어 블로그용 저장소입니다. 최신 기술과 트렌드를 실무 관점에서 정리합니다.
+사이트 주소는 https://security-go.github.io/ 입니다. GitHub Pages 정적 블로그이며, 순수 HTML/CSS/Vanilla JS만 사용합니다. 빌드 도구는 없습니다.
 
-## 중요: CNAME을 유지하세요
+## 도메인: 커스텀 도메인 없음
 
-`CNAME` 파일에는 `www.mungsplay.me`가 들어 있습니다. 이 파일을 삭제하거나 수정하지 마세요. 이 파일이 있어야 커스텀 도메인 www.mungsplay.me 로 블로그가 계속 열립니다.
+2026년 12월 11일 사용자의 요청으로 커스텀 도메인 `www.mungsplay.me`를 제거했습니다. `CNAME` 파일도 삭제했습니다. 사용자가 다시 요청하지 않는 한 `CNAME`을 다시 만들지 마세요. 사이트는 `security-go.github.io` 주소로 열립니다.
+
+## 다루는 주제
+
+- **AI** — LLM, AI 에이전트, 실무 적용과 운영 경험
+- **Security** — AI 시대의 보안 위협과 방어, 안전한 시스템 설계
+- **최신 기술 트렌드** — 새로 나오는 기술과 도구를 직접 써보고 정리한 내용
 
 ## 구조
 
-- `index.html` — 블로그 첫 화면, 글 목록
+- `index.html` — 블로그 첫 화면, 주제 소개, 글 목록
 - `style.css` — 블로그 테마. 라이트/다크 모드와 반응형 스타일을 모두 이 파일에서 관리합니다. 첫 화면과 글 페이지가 같은 파일을 씁니다.
 - `posts/` — 글 페이지. 파일명은 `YYYY-MM-DD-제목.html` 형태입니다.
-- `CNAME` — 커스텀 도메인 설정. 유지 필수.
 
 ## 테마
 
