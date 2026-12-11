@@ -15,7 +15,7 @@ GitHub Pages 정적 블로그이며, 순수 HTML/CSS/Vanilla JS만 사용합니�
 
 ## 구조
 
-- `index.html` — 블로그 첫 화면, 주제 소개, 글 목록
+- `index.html` — 블로그 첫 화면, 글 목록
 - `style.css` — 블로그 테마. 라이트/다크 모드와 반응형 스타일을 모두 이 파일에서 관리합니다. 첫 화면과 글 페이지가 같은 파일을 씁니다.
 - `posts/` — 글 페이지. 파일명은 `YYYY-MM-DD-제목.html` 형태입니다.
 

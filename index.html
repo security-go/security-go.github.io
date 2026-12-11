@@ -11,10 +11,9 @@
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="./index.html">mungsplay</a>
+      <a class="brand" href="./index.html"><span class="brand-mark" aria-hidden="true">m</span>mungsplay</a>
       <nav class="site-nav" aria-label="주요 메뉴">
         <a href="./index.html" aria-current="page">홈</a>
-        <a href="#topics">주제</a>
         <a href="#posts">글 목록</a>
       </nav>
       <button id="theme-toggle" class="theme-toggle" type="button" aria-label="테마 전환">다크 모드</button>
@@ -23,48 +22,37 @@
 
   <main class="container">
     <section class="hero">
-      <p class="eyebrow">AI · Security · 최신 기술 트렌드</p>
-      <h1>AI와 Security, 실무에서 배우는 것들</h1>
-      <p class="lede">엔지니어로 일하면서 배우는 AI와 보안, 최신 기술 트렌드를 정리하는 블로그입니다. 이론만 나열하지 않고, 실제로 써보고 부딪히고 검증한 내용을 남깁니다.</p>
-    </section>
-
-    <section id="topics" class="topics" aria-label="다루는 주제">
-      <h2>다루는 주제</h2>
-      <div class="topic-grid">
-        <article class="topic-card">
-          <h3>AI</h3>
-          <p>LLM과 AI 에이전트를 실무에 적용하며 알게 된 것, 프롬프트와 시스템 설계, 운영하면서 생긴 문제를 다룹니다.</p>
-        </article>
-        <article class="topic-card">
-          <h3>Security</h3>
-          <p>AI 시대의 보안 위협과 방어, 안전한 시스템 설계, 취약점과 대응 과정을 엔지니어 관점에서 정리합니다.</p>
-        </article>
-        <article class="topic-card">
-          <h3>최신 기술 트렌드</h3>
-          <p>새로 나오는 기술과 도구를 직접 써보고, 무엇이 실무에 도움이 되는지, 무엇은 아직 이른지 구분해 정리합니다.</p>
-        </article>
-      </div>
+      <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>AI · Security</p>
+      <h1>AI와 Security,<br />실무에서 배우는 것들</h1>
+      <p class="lede">안녕하세요. 엔지니어로 일하면서 배우는 AI와 보안 이야기를 정리합니다. 잘 정리된 결론보다, 실제로 써보고 부딪힌 과정을 남기려고 합니다.</p>
+      <p class="hero-note">최근 글은 스레드에서 엔지니어들이 나누는 이야기를 바탕으로 씁니다.</p>
     </section>
 
     <section id="posts" class="post-list-section" aria-label="글 목록">
-      <h2>글 목록</h2>
-      <article class="post-card">
-        <p class="post-meta"><time datetime="2026-12-11">2026년 12월 11일</time> · AI · Security · Threads</p>
+      <div class="list-head">
+        <h2>최근 글</h2>
+        <span class="count">2개의 글</span>
+      </div>
+      <article class="post-card featured">
+        <p class="post-meta"><time datetime="2026-12-11">2026년 12월 11일</time><span class="meta-dot" aria-hidden="true">·</span>약 10분</p>
+        <p class="tags"><span class="tag">AI</span><span class="tag">Security</span><span class="tag">Threads</span></p>
         <h3><a href="./posts/2026-12-11-threads-ai-security.html">지난 12시간, 스레드 엔지니어들이 가장 뜨겁게 나눈 AI 보안 이야기</a></h3>
         <p class="post-excerpt">AI가 암호의 약점을 찾고, 취약점을 찾고, 패치까지 돕는 시대. 지난 12시간 스레드에서 회자된 NemesIIS, Glasswing, Lightwell, F5를 엔지니어 관점에서 정리했습니다.</p>
-        <a class="read-more" href="./posts/2026-12-11-threads-ai-security.html">글 읽기 →</a>
+        <a class="read-more" href="./posts/2026-12-11-threads-ai-security.html">글 읽기 <span aria-hidden="true">→</span></a>
       </article>
       <article class="post-card">
-        <p class="post-meta"><time datetime="2026-12-11">2026년 12월 11일</time> · AI · Security</p>
+        <p class="post-meta"><time datetime="2026-12-11">2026년 12월 11일</time><span class="meta-dot" aria-hidden="true">·</span>약 2분</p>
+        <p class="tags"><span class="tag">AI</span><span class="tag">Security</span></p>
         <h3><a href="./posts/2026-12-11-welcome.html">새 블로그를 시작합니다</a></h3>
         <p class="post-excerpt">AI와 Security를 중심으로, 엔지니어의 실무와 최신 기술 트렌드를 정리하는 블로그로 새로 시작합니다.</p>
-        <a class="read-more" href="./posts/2026-12-11-welcome.html">글 읽기 →</a>
+        <a class="read-more" href="./posts/2026-12-11-welcome.html">글 읽기 <span aria-hidden="true">→</span></a>
       </article>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="container">
+      <p class="footer-note">직접 만들고, 직접 씁니다.</p>
       <p>© 2026 mungsplay</p>
     </div>
   </footer>
