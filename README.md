@@ -1,11 +1,11 @@
 # mungsplay — AI & Security 엔지니어 블로그
 
 AI와 Security를 다루는 엔지니어 블로그용 저장소입니다. 최신 기술과 트렌드를 실무 관점에서 정리합니다.
-사이트 주소는 https://security-go.github.io/ 입니다. GitHub Pages 정적 블로그이며, 순수 HTML/CSS/Vanilla JS만 사용합니다. 빌드 도구는 없습니다.
+GitHub Pages 정적 블로그이며, 순수 HTML/CSS/Vanilla JS만 사용합니다. 빌드 도구는 없습니다.
 
-## 도메인: 커스텀 도메인 없음
+## 도메인: CNAME을 유지하세요
 
-2026년 12월 11일 사용자의 요청으로 커스텀 도메인 `www.mungsplay.me`를 제거했습니다. `CNAME` 파일도 삭제했습니다. 사용자가 다시 요청하지 않는 한 `CNAME`을 다시 만들지 마세요. 사이트는 `security-go.github.io` 주소로 열립니다.
+`CNAME` 파일에는 `www.mungsplay.me`가 들어 있습니다. 이 파일을 삭제하지 마세요. 2026년 12월 11일에 사용자가 “메인페이지 디자인에 도메인을 적지 말라”고 한 것은 CNAME 삭제가 아니라, 홈페이지 화면에 도메인 문구를 표시하지 말라는 뜻이었습니다. CNAME은 유지하고, 홈페이지와 글 페이지의 푸터 등 보이는 곳에는 도메인을 적지 않습니다.
 
 ## 다루는 주제
 
