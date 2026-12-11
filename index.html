@@ -31,22 +31,25 @@
     <section id="posts" class="post-list-section" aria-label="글 목록">
       <div class="list-head">
         <h2>최근 글</h2>
-        <span class="count">2개의 글</span>
+        <span class="count" id="post-count">2개의 글</span>
       </div>
-      <article class="post-card featured">
+      <!-- 초안 기능: 카드에 data-published="true"면 목록에 보이고,
+           "false"면 목록에서 숨겨집니다. 기존 글 2개는 모두 true입니다. -->
+      <article class="post-card featured" data-published="true">
         <p class="post-meta"><time datetime="2026-12-11">2026년 12월 11일</time><span class="meta-dot" aria-hidden="true">·</span>약 10분</p>
         <p class="tags"><span class="tag">AI</span><span class="tag">Security</span><span class="tag">Threads</span></p>
         <h3><a href="./posts/2026-12-11-threads-ai-security.html">지난 12시간, 스레드 엔지니어들이 가장 뜨겁게 나눈 AI 보안 이야기</a></h3>
         <p class="post-excerpt">AI가 암호의 약점을 찾고, 취약점을 찾고, 패치까지 돕는 시대. 지난 12시간 스레드에서 회자된 NemesIIS, Glasswing, Lightwell, F5를 엔지니어 관점에서 정리했습니다.</p>
         <a class="read-more" href="./posts/2026-12-11-threads-ai-security.html">글 읽기 <span aria-hidden="true">→</span></a>
       </article>
-      <article class="post-card">
+      <article class="post-card" data-published="true">
         <p class="post-meta"><time datetime="2026-12-11">2026년 12월 11일</time><span class="meta-dot" aria-hidden="true">·</span>약 2분</p>
         <p class="tags"><span class="tag">AI</span><span class="tag">Security</span></p>
         <h3><a href="./posts/2026-12-11-welcome.html">새 블로그를 시작합니다</a></h3>
         <p class="post-excerpt">AI와 Security를 중심으로, 엔지니어의 실무와 최신 기술 트렌드를 정리하는 블로그로 새로 시작합니다.</p>
         <a class="read-more" href="./posts/2026-12-11-welcome.html">글 읽기 <span aria-hidden="true">→</span></a>
       </article>
+      <p id="empty-posts" class="empty-posts" hidden>아직 공개된 글이 없습니다.</p>
     </section>
   </main>
 
@@ -79,6 +82,24 @@
         try { localStorage.setItem('mungsplay-theme', next); } catch (e) {}
         applyTheme(next);
       });
+
+      // 초안 기능: data-published="false"인 글 카드는 목록에서 숨깁니다.
+      // "true"인 글만 보이고, 글 개수도 공개된 글 기준으로 다시 셉니다.
+      (function () {
+        var cards = document.querySelectorAll('.post-card');
+        var visible = 0;
+        cards.forEach(function (card) {
+          if (card.getAttribute('data-published') === 'false') {
+            card.remove();
+          } else {
+            visible += 1;
+          }
+        });
+        var count = document.getElementById('post-count');
+        if (count) { count.textContent = visible + '개의 글'; }
+        var empty = document.getElementById('empty-posts');
+        if (empty && visible === 0) { empty.hidden = false; }
+      })();
     })();
   </script>
 </body>
