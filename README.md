@@ -1,7 +1,7 @@
 # mungsplay — AI & Security 엔지니어 블로그
 
 AI와 Security를 다루는 엔지니어 블로그용 저장소입니다. 최신 기술과 트렌드를 실무 관점에서 정리합니다.
-GitHub Pages 정적 블로그이며, 순수 HTML/CSS/Vanilla JS만 사용합니다. 빌드 도구는 없습니다.
+GitHub Pages + Jekyll 블로그이며, 글은 Markdown으로 씁니다. 빌드 도구는 없습니다. GitHub Pages가 Jekyll 빌드를 대신합니다.
 
 ## 도메인: CNAME을 유지하세요
 
@@ -15,9 +15,13 @@ GitHub Pages 정적 블로그이며, 순수 HTML/CSS/Vanilla JS만 사용합니�
 
 ## 구조
 
-- `index.html` — 블로그 첫 화면, 글 목록
+- `_config.yml` — Jekyll 설정. 블로그 제목, 설명, 주소, 글 주소 형식(`permalink`)을 정합니다.
+- `index.html` — 블로그 첫 화면. Liquid 루프로 `_posts/`의 글을 자동으로 목록에 보여줍니다.
+- `_layouts/default.html` — 모든 페이지의 공통 틀. 헤더, 푸터, 테마 전환 스크립트가 있습니다.
+- `_layouts/post.html` — 글 페이지 틀. 제목, 날짜, 태그, 본문을 보여줍니다. 초안이면 배지를 붙입니다.
 - `style.css` — 블로그 테마. 라이트/다크 모드와 반응형 스타일을 모두 이 파일에서 관리합니다. 첫 화면과 글 페이지가 같은 파일을 씁니다.
-- `posts/` — 글 페이지. 파일명은 `YYYY-MM-DD-제목.html` 형태입니다.
+- `_posts/` — 발행된 글. Markdown 파일이며, 파일명은 `YYYY-MM-DD-제목.md` 형태입니다.
+- `_drafts/` — 아직 공개하지 않을 초안. Markdown 파일입니다. 자세한 방법은 `_drafts/README.md`를 보세요.
 
 ## 테마
 
@@ -27,17 +31,18 @@ GitHub Pages 정적 블로그이며, 순수 HTML/CSS/Vanilla JS만 사용합니�
 
 ## 초안 / 발행
 
-- 글 카드에는 `data-published="true"` 또는 `"false"`가 있습니다. `"true"`인 글만 홈페이지 목록에 보이고, `"false"`인 글은 목록에서 숨겨집니다. 글 개수도 공개된 글 기준으로 다시 셉니다.
-- 아직 공개하지 않을 글은 `_drafts/` 폴더에 둡니다. `_`로 시작하는 폴더는 GitHub Pages(Jekyll)가 라이브 사이트로 내보내지 않으므로, 직접 주소로도 열리지 않는 것이 정상입니다. `.nojekyll` 파일을 만들면 이 보호가 사라지니 만들지 마세요.
-- 초안 템플릿은 `_drafts/template.html`입니다. 초안 글에는 검색 노출을 막는 `noindex` 메타와 `초안` 표시가 있습니다. 발행할 때는 `noindex` 메타를 지우세요.
+- 아직 공개하지 않을 글은 `_drafts/` 폴더에 Markdown으로 둡니다. `_`로 시작하는 폴더는 GitHub Pages(Jekyll)가 라이브 사이트로 내보내지 않으므로, 직접 주소로도 열리지 않는 것이 정상입니다. `.nojekyll` 파일을 만들면 이 보호가 사라지니 만들지 마세요.
+- 초안에는 front matter에 `draft: true`를 둡니다. 레이아웃이 자동으로 `noindex` 메타와 초안 배지를 붙입니다.
+- 발행할 때는 파일을 `_drafts/`에서 `_posts/`로 옮기고 `draft: true` 줄을 지우면 됩니다. 홈페이지 목록에는 자동으로 나옵니다.
 
 ## 글 추가 방법
 
-1. 초안으로 쓸 때는 `_drafts/template.html`을 복사해 `_drafts/YYYY-MM-DD-제목.html`로 만듭니다.
-2. 발행할 때는 파일을 `_drafts/`에서 `posts/`로 옮깁니다. `posts/2026-12-11-welcome.html`을 복사해 제목과 내용을 바꾸는 것도 가능합니다.
-3. `index.html`의 글 목록에 새 글 카드(날짜, 제목, 링크, 요약)를 추가하고, `data-published="true"`로 둡니다.
-4. 커밋하고 푸시하면 GitHub Pages에 배포됩니다. 배포에 몇 분 걸릴 수 있습니다.
-5. 공개된 글을 다시 숨기려면 카드의 `data-published`를 `"false"`로 바꾸세요. 목록에서만 숨기려면 이것으로 충분하고, 완전히 숨기려면 글 파일을 `posts/`에서 `_drafts/`로 다시 옮기세요.
+1. 초안으로 쓸 때는 `_drafts/template.md`를 복사해 `_drafts/YYYY-MM-DD-제목.md`로 만듭니다.
+2. 본문은 Markdown으로 씁니다. 글 제목은 front matter의 `title`에만 적습니다.
+3. 썸네일이 있으면 본문 맨 앞에 썸네일 figure를 넣으세요. 이미지 파일은 GitHub 연결로 올릴 수 없어서 base64 data URI로 글 안에 직접 넣습니다.
+4. 발행할 때는 파일을 `_drafts/`에서 `_posts/`로 옮기고 `draft: true` 줄을 지웁니다.
+5. 커밋하고 푸시하면 GitHub Pages가 Jekyll로 빌드해 배포합니다. 배포에 몇 분 걸릴 수 있습니다.
+6. 공개된 글을 다시 숨기려면 파일을 `_posts/`에서 `_drafts/`로 다시 옮기고 `draft: true`를 다시 넣으세요.
 
 ## 이전 사이트 백업
 

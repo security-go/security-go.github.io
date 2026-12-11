@@ -1,105 +1,28 @@
-<!DOCTYPE html>
-<html lang="ko" data-theme="light">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="color-scheme" content="light dark" />
-  <meta name="description" content="mungsplay — AI와 Security를 다루는 엔지니어 블로그. 최신 기술과 트렌드를 실무 관점에서 정리합니다." />
-  <title>mungsplay — AI &amp; Security 엔지니어 블로그</title>
-  <link rel="stylesheet" href="./style.css" />
-</head>
-<body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="./index.html"><span class="brand-mark" aria-hidden="true">m</span>mungsplay</a>
-      <nav class="site-nav" aria-label="주요 메뉴">
-        <a href="./index.html" aria-current="page">홈</a>
-        <a href="#posts">글 목록</a>
-      </nav>
-      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="테마 전환">다크 모드</button>
-    </div>
-  </header>
+---
+layout: default
+---
+<section class="hero">
+  <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>AI · Security</p>
+  <h1>AI와 Security,<br />실무에서 배우는 것들</h1>
+  <p class="lede">안녕하세요. 엔지니어로 일하면서 배우는 AI와 보안 이야기를 정리합니다. 잘 정리된 결론보다, 실제로 써보고 부딪힌 과정을 남기려고 합니다.</p>
+  <p class="hero-note">최근 글은 스레드에서 엔지니어들이 나누는 이야기를 바탕으로 씁니다.</p>
+</section>
 
-  <main class="container">
-    <section class="hero">
-      <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>AI · Security</p>
-      <h1>AI와 Security,<br />실무에서 배우는 것들</h1>
-      <p class="lede">안녕하세요. 엔지니어로 일하면서 배우는 AI와 보안 이야기를 정리합니다. 잘 정리된 결론보다, 실제로 써보고 부딪힌 과정을 남기려고 합니다.</p>
-      <p class="hero-note">최근 글은 스레드에서 엔지니어들이 나누는 이야기를 바탕으로 씁니다.</p>
-    </section>
-
-    <section id="posts" class="post-list-section" aria-label="글 목록">
-      <div class="list-head">
-        <h2>최근 글</h2>
-        <span class="count" id="post-count">2개의 글</span>
-      </div>
-      <!-- 초안 기능: 카드에 data-published="true"면 목록에 보이고,
-           "false"면 목록에서 숨겨집니다. 기존 글 2개는 모두 true입니다. -->
-      <article class="post-card featured" data-published="true">
-        <p class="post-meta"><time datetime="2026-12-11">2026년 12월 11일</time><span class="meta-dot" aria-hidden="true">·</span>약 10분</p>
-        <p class="tags"><span class="tag">AI</span><span class="tag">Security</span><span class="tag">Threads</span></p>
-        <h3><a href="./posts/2026-12-11-threads-ai-security.html">지난 12시간, 스레드 엔지니어들이 가장 뜨겁게 나눈 AI 보안 이야기</a></h3>
-        <p class="post-excerpt">AI가 암호의 약점을 찾고, 취약점을 찾고, 패치까지 돕는 시대. 지난 12시간 스레드에서 회자된 NemesIIS, Glasswing, Lightwell, F5를 엔지니어 관점에서 정리했습니다.</p>
-        <a class="read-more" href="./posts/2026-12-11-threads-ai-security.html">글 읽기 <span aria-hidden="true">→</span></a>
-      </article>
-      <article class="post-card" data-published="true">
-        <p class="post-meta"><time datetime="2026-12-11">2026년 12월 11일</time><span class="meta-dot" aria-hidden="true">·</span>약 2분</p>
-        <p class="tags"><span class="tag">AI</span><span class="tag">Security</span></p>
-        <h3><a href="./posts/2026-12-11-welcome.html">새 블로그를 시작합니다</a></h3>
-        <p class="post-excerpt">AI와 Security를 중심으로, 엔지니어의 실무와 최신 기술 트렌드를 정리하는 블로그로 새로 시작합니다.</p>
-        <a class="read-more" href="./posts/2026-12-11-welcome.html">글 읽기 <span aria-hidden="true">→</span></a>
-      </article>
-      <p id="empty-posts" class="empty-posts" hidden>아직 공개된 글이 없습니다.</p>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container">
-      <p>© 2026 mungsplay</p>
-    </div>
-  </footer>
-
-  <script>
-    (function () {
-      var root = document.documentElement;
-      var button = document.getElementById('theme-toggle');
-      function applyTheme(theme) {
-        root.setAttribute('data-theme', theme);
-        button.textContent = theme === 'dark' ? '라이트 모드' : '다크 모드';
-      }
-      var saved = null;
-      try { saved = localStorage.getItem('mungsplay-theme'); } catch (e) { saved = null; }
-      if (saved === 'dark' || saved === 'light') {
-        applyTheme(saved);
-      } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        applyTheme('dark');
-      } else {
-        applyTheme('light');
-      }
-      button.addEventListener('click', function () {
-        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-        try { localStorage.setItem('mungsplay-theme', next); } catch (e) {}
-        applyTheme(next);
-      });
-
-      // 초안 기능: data-published="false"인 글 카드는 목록에서 숨깁니다.
-      // "true"인 글만 보이고, 글 개수도 공개된 글 기준으로 다시 셉니다.
-      (function () {
-        var cards = document.querySelectorAll('.post-card');
-        var visible = 0;
-        cards.forEach(function (card) {
-          if (card.getAttribute('data-published') === 'false') {
-            card.remove();
-          } else {
-            visible += 1;
-          }
-        });
-        var count = document.getElementById('post-count');
-        if (count) { count.textContent = visible + '개의 글'; }
-        var empty = document.getElementById('empty-posts');
-        if (empty && visible === 0) { empty.hidden = false; }
-      })();
-    })();
-  </script>
-</body>
-</html>
+<section id="posts" class="post-list-section" aria-label="글 목록">
+  <div class="list-head">
+    <h2>최근 글</h2>
+    <span class="count">{{ site.posts.size }}개의 글</span>
+  </div>
+  {% for post in site.posts %}
+  <article class="post-card{% if forloop.first %} featured{% endif %}">
+    <p class="post-meta"><time datetime="{{ post.date | date: "%Y-%m-%d" }}">{{ post.date | date: "%Y년 %m월 %d일" }}</time><span class="meta-dot" aria-hidden="true">·</span>{{ post.reading_time }}</p>
+    <p class="tags">{% for tag in post.tags %}<span class="tag">{{ tag }}</span>{% endfor %}</p>
+    <h3><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
+    <p class="post-excerpt">{{ post.description }}</p>
+    <a class="read-more" href="{{ post.url | relative_url }}">글 읽기 <span aria-hidden="true">→</span></a>
+  </article>
+  {% endfor %}
+  {% if site.posts.size == 0 %}
+  <p class="empty-posts">아직 공개된 글이 없습니다.</p>
+  {% endif %}
+</section>

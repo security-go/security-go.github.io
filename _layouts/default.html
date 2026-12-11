@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  {% if page.draft %}
+  <meta name="robots" content="noindex, nofollow" />
+  {% endif %}
+  <meta name="description" content="{% if page.description %}{{ page.description }}{% else %}{{ site.description }}{% endif %}" />
+  <title>{% if page.title %}{{ page.title }} — mungsplay{% else %}mungsplay — AI &amp; Security 엔지니어 블로그{% endif %}</title>
+  <link rel="stylesheet" href="{{ '/style.css' | relative_url }}" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="{{ '/' | relative_url }}"><span class="brand-mark" aria-hidden="true">m</span>mungsplay</a>
+      <nav class="site-nav" aria-label="주요 메뉴">
+        <a href="{{ '/' | relative_url }}"{% if page.url == '/' %} aria-current="page"{% endif %}>홈</a>
+        <a href="{{ '/' | relative_url }}#posts">글 목록</a>
+      </nav>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="테마 전환">다크 모드</button>
+    </div>
+  </header>
+
+  <main class="container">
+    {{ content }}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>© 2026 mungsplay</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var button = document.getElementById('theme-toggle');
+      function applyTheme(theme) {
+        root.setAttribute('data-theme', theme);
+        button.textContent = theme === 'dark' ? '라이트 모드' : '다크 모드';
+      }
+      var saved = null;
+      try { saved = localStorage.getItem('mungsplay-theme'); } catch (e) { saved = null; }
+      if (saved === 'dark' || saved === 'light') {
+        applyTheme(saved);
+      } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        applyTheme('dark');
+      } else {
+        applyTheme('light');
+      }
+      button.addEventListener('click', function () {
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        try { localStorage.setItem('mungsplay-theme', next); } catch (e) {}
+        applyTheme(next);
+      });
+    })();
+  </script>
+</body>
+</html>

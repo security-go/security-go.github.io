@@ -1,0 +1,6 @@
+title: mungsplay
+description: 안녕하세요. 엔지니어로 일하면서 배우는 AI와 보안 이야기를 정리합니다. 잘 정리된 결론보다, 실제로 써보고 부딪힌 과정을 남기려고 합니다.
+url: https://www.mungsplay.me
+theme: minima
+markdown: kramdown
+permalink: /posts/:year-:month-:day-:title.html
