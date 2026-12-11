@@ -329,3 +329,6 @@ h1 {
   .post-card h3 { font-size: 1.28rem; }
   .post-card.featured h3 { font-size: 1.35rem; }
 }
+
+.post-thumbnail { margin: 20px 0 8px; }
+.post-thumbnail img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--border); }
