@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="description" content="mungsplay 새 블로그를 시작합니다. 백엔드, LLM, AI 에이전트 주제로 글을 쓰겠습니다." />
+  <title>새 블로그를 시작합니다 — mungsplay</title>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html">mungsplay</a>
+      <nav class="site-nav" aria-label="주요 메뉴">
+        <a href="../index.html">홈</a>
+        <a href="../index.html#posts">글 목록</a>
+      </nav>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="테마 전환">다크 모드</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="post">
+      <a class="back-link" href="../index.html">← 글 목록으로</a>
+      <p class="post-meta"><time datetime="2026-12-11">2026년 12월 11일</time> · 백엔드 · LLM · AI 에이전트</p>
+      <h1>새 블로그를 시작합니다</h1>
+      <div class="post-body">
+        <p>이 사이트를 비우고 블로그로 새로 시작합니다. 이전에 이곳에서 돌아가던 게임은 백업 브랜치에 따로 보관해 두었고, 도메인 www.mungsplay.me는 그대로 유지합니다.</p>
+        <p>이 블로그는 개발하면서 배우고 만든 것을 정리하는 곳입니다. 완벽한 글을 쓰기보다, 실제로 해보고 부딪힌 과정을 남기는 데 집중하려고 합니다.</p>
+        <h2>앞으로 쓸 주제</h2>
+        <ul>
+          <li><strong>백엔드</strong> — 서버, 데이터, 시스템 설계와 운영에서 배운 것</li>
+          <li><strong>LLM</strong> — 언어 모델을 실제로 써보며 알게 된 것</li>
+          <li><strong>AI 에이전트</strong> — 에이전트를 만들고, 연결하고, 운영해본 경험</li>
+        </ul>
+        <p>주제는 위 세 가지에서 크게 벗어나지 않으려고 합니다. 다만 그 안에서 궁금한 것이 생기면, 작은 실험부터 먼저 해보고 글로 정리하겠습니다.</p>
+        <p>첫 글은 여기까지입니다. 다음 글에서 뵙겠습니다.</p>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>© 2026 mungsplay · www.mungsplay.me</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var button = document.getElementById('theme-toggle');
+      function applyTheme(theme) {
+        root.setAttribute('data-theme', theme);
+        button.textContent = theme === 'dark' ? '라이트 모드' : '다크 모드';
+      }
+      var saved = null;
+      try { saved = localStorage.getItem('mungsplay-theme'); } catch (e) { saved = null; }
+      if (saved === 'dark' || saved === 'light') {
+        applyTheme(saved);
+      } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        applyTheme('dark');
+      } else {
+        applyTheme('light');
+      }
+      button.addEventListener('click', function () {
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        try { localStorage.setItem('mungsplay-theme', next); } catch (e) {}
+        applyTheme(next);
+      });
+    })();
+  </script>
+</body>
+</html>
